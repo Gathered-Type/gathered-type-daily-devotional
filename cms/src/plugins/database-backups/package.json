@@ -1,0 +1,10 @@
+{
+  "name": "database-backups",
+  "version": "1.0.0",
+  "private": true,
+  "strapi": {
+    "kind": "plugin",
+    "name": "database-backups",
+    "displayName": "Database backups"
+  }
+}

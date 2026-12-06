@@ -1,0 +1,17 @@
+.git
+.github
+.strapi
+.strapi-updater.json
+node_modules
+build
+dist
+.cache
+.tmp
+.env
+.env.*
+*.log
+.DS_Store
+README.md
+public/uploads/*
+!public/uploads/.gitkeep
+tests

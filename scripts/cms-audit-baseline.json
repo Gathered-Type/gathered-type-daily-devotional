@@ -1,0 +1,94 @@
+[
+  {
+    "advisory": "GHSA-rmxm-3fg6-px4f",
+    "package": "@hono/node-server",
+    "severity": "moderate",
+    "paths": [
+      "node_modules/@hono/node-server"
+    ],
+    "reason": "The Hono adapter comes through Strapi’s MCP transport. The CMS serves its static files through Koa."
+  },
+  {
+    "advisory": "GHSA-qxr8-q827-836c",
+    "package": "glob",
+    "severity": "moderate",
+    "paths": [
+      "node_modules/broadcast-channel/node_modules/glob",
+      "node_modules/glob"
+    ],
+    "reason": "Strapi’s file discovery uses application-supplied glob configuration and never takes ignore patterns from reader requests."
+  },
+  {
+    "advisory": "GHSA-c6wh-w8c3-cv3g",
+    "package": "glob",
+    "severity": "moderate",
+    "paths": [
+      "node_modules/broadcast-channel/node_modules/glob",
+      "node_modules/glob"
+    ],
+    "reason": "Strapi uses local application paths for file discovery and never lets reader requests choose a glob root or working directory."
+  },
+  {
+    "advisory": "GHSA-g3hv-75wg-m249",
+    "package": "minimatch",
+    "severity": "moderate",
+    "paths": [
+      "node_modules/glob/node_modules/minimatch"
+    ],
+    "reason": "The affected copy is under glob and handles application-supplied file patterns outside reader request handling."
+  },
+  {
+    "advisory": "GHSA-c859-jr93-m5j4",
+    "package": "minimatch",
+    "severity": "moderate",
+    "paths": [
+      "node_modules/glob/node_modules/minimatch"
+    ],
+    "reason": "The affected copy is under glob, which the application uses for local file discovery outside reader request handling."
+  },
+  {
+    "advisory": "GHSA-wrjc-x8rr-h8h6",
+    "package": "react-router",
+    "severity": "moderate",
+    "paths": [
+      "node_modules/react-router"
+    ],
+    "reason": "Strapi uses React Router in its admin browser. The reader has separate routing and CMS content is not an admin navigation destination."
+  },
+  {
+    "advisory": "GHSA-337j-9hxr-rhxg",
+    "package": "react-router",
+    "severity": "moderate",
+    "paths": [
+      "node_modules/react-router"
+    ],
+    "reason": "The Strapi admin is a client-rendered app and does not use React Router’s server-rendered hydration path."
+  },
+  {
+    "advisory": "GHSA-7m2v-44vx-v55w",
+    "package": "react-router",
+    "severity": "moderate",
+    "paths": [
+      "node_modules/react-router"
+    ],
+    "reason": "Strapi’s client-side admin navigation uses application-defined routes and does not pass reader input to React Router redirects."
+  },
+  {
+    "advisory": "GHSA-x8j4-g9rr-8j87",
+    "package": "react-router",
+    "severity": "high",
+    "paths": [
+      "node_modules/react-router"
+    ],
+    "reason": "Strapi uses React Router 6 in the admin browser, so reader requests never run the affected path matcher on the server."
+  },
+  {
+    "advisory": "GHSA-mrhx-c7xc-m3w5",
+    "package": "zod",
+    "severity": "high",
+    "paths": [
+      "node_modules/koa-session/node_modules/zod"
+    ],
+    "reason": "The Zod 3 copy in koa-session validates server-configured options at startup. The separate koa-body copy uses patched Zod 4.6.7."
+  }
+]

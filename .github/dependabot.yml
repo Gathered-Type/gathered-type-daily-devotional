@@ -1,0 +1,48 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /cms
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    versioning-strategy: increase-if-necessary
+    groups:
+      strapi:
+        patterns: ["@strapi/*", "strapi-plugin-publisher"]
+      maintenance:
+        exclude-patterns: ["@strapi/*", "strapi-plugin-publisher"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    versioning-strategy: increase-if-necessary
+    groups:
+      next:
+        patterns: ["next", "eslint-config-next", "react", "react-dom"]
+      maintenance:
+        exclude-patterns: ["next", "eslint-config-next", "react", "react-dom"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker
+    directory: /cms
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      maintenance:
+        update-types: [minor, patch]

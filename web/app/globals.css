@@ -1,0 +1,445 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --background: hsl(0 0% 100%);
+  --foreground: hsl(20 10% 10%);
+  --card: hsl(0 0% 100%);
+  --card-foreground: hsl(20 10% 10%);
+  --popover: hsl(0 0% 100%);
+  --popover-foreground: hsl(20 10% 10%);
+  --primary: hsl(10 69% 49%);
+  --primary-foreground: hsl(0 0% 98%);
+  --secondary: hsl(10 20% 92%);
+  --secondary-foreground: hsl(10 50% 30%);
+  --muted: hsl(10 10% 96%);
+  --muted-foreground: hsl(20 10% 40%);
+  --accent: hsl(10 30% 94%);
+  --accent-foreground: hsl(10 60% 30%);
+  --destructive: hsl(0 84.2% 60.2%);
+  --destructive-foreground: hsl(0 0% 98%);
+  --border: hsl(20 10% 90%);
+  --input: hsl(20 10% 90%);
+  --ring: hsl(10 69% 49%);
+  --radius: 0.5rem;
+  --chart-1: hsl(12 76% 61%);
+  --chart-2: hsl(173 58% 39%);
+  --chart-3: hsl(197 37% 24%);
+  --chart-4: hsl(43 74% 66%);
+  --chart-5: hsl(27 87% 67%);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+.dark {
+  --background: hsl(20 10% 8%);
+  --foreground: hsl(0 0% 98%);
+  --card: hsl(20 10% 10%);
+  --card-foreground: hsl(0 0% 98%);
+  --popover: hsl(20 10% 10%);
+  --popover-foreground: hsl(0 0% 98%);
+  --primary: hsl(10 69% 49%);
+  --primary-foreground: hsl(0 0% 98%);
+  --secondary: hsl(10 20% 18%);
+  --secondary-foreground: hsl(0 0% 98%);
+  --muted: hsl(10 15% 20%);
+  --muted-foreground: hsl(10 10% 70%);
+  --accent: hsl(10 25% 25%);
+  --accent-foreground: hsl(0 0% 98%);
+  --destructive: hsl(0 62.8% 30.6%);
+  --destructive-foreground: hsl(0 0% 98%);
+  --border: hsl(20 15% 25%);
+  --input: hsl(20 15% 25%);
+  --ring: hsl(10 69% 49%);
+  --chart-1: hsl(220 70% 50%);
+  --chart-2: hsl(160 60% 45%);
+  --chart-3: hsl(30 80% 55%);
+  --chart-4: hsl(280 65% 60%);
+  --chart-5: hsl(340 75% 55%);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(0.269 0 0);
+  --sidebar-ring: oklch(0.439 0 0);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: system-ui, "Noto Sans Khmer", sans-serif;
+  --font-heading: system-ui, "Noto Sans Khmer", sans-serif;
+  --font-size-base: 1.25rem;
+  --font-size-lg: 1.375rem;
+  --font-size-xl: 1.625rem;
+  --font-size-2xl: 1.875rem;
+  --font-size-3xl: 2.25rem;
+  --font-size-4xl: 2.75rem;
+  --font-size-5xl: 3.25rem;
+  --font-size-6xl: 3.75rem;
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50; /* Modified from existing */
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    font-feature-settings: "rlig" 1, "calt" 1;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: system-ui, "Noto Sans Khmer", sans-serif;
+    font-size: 1.25rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: system-ui, "Noto Sans Khmer", sans-serif;
+    @apply font-bold tracking-tight;
+  }
+
+  h1 {
+    @apply text-4xl md:text-5xl lg:text-6xl;
+  }
+
+  h2 {
+    @apply text-3xl md:text-4xl lg:text-5xl;
+  }
+
+  h3 {
+    @apply text-2xl md:text-3xl lg:text-4xl;
+  }
+
+  h4 {
+    @apply text-xl md:text-2xl;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+
+  ::-webkit-scrollbar {
+    @apply w-2 h-2;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-muted;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-muted-foreground/40 rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-muted-foreground/60;
+  }
+}
+
+.font-heading {
+  font-family: system-ui, "Noto Sans Khmer", sans-serif;
+  font-size: 1.15em;
+}
+
+.font-sans {
+  font-family: system-ui, "Noto Sans Khmer", sans-serif;
+}
+
+.mixed-text {
+  font-weight: normal;
+}
+
+.mixed-text span {
+  font-weight: inherit;
+}
+
+.prose {
+  @apply max-w-none;
+  font-size: 1.375rem;
+  line-height: 2;
+}
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4,
+.prose h5,
+.prose h6 {
+  font-family: system-ui, "Noto Sans Khmer", sans-serif;
+  @apply font-bold tracking-tight;
+  line-height: 1.4;
+}
+
+.prose p,
+.prose ul,
+.prose ol,
+.prose blockquote {
+  font-family: system-ui, "Noto Sans Khmer", sans-serif;
+  font-size: 1.375rem;
+  line-height: 2;
+  margin-bottom: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .prose {
+    font-size: 1.5rem;
+    line-height: 2.1;
+  }
+  
+  .prose p,
+  .prose ul,
+  .prose ol,
+  .prose blockquote {
+    font-size: 1.5rem;
+    line-height: 2.1;
+  }
+}
+
+/* Tailwind's reset removes the markers from editor-authored lists. */
+.prose ul,
+.prose ol {
+  padding-inline-start: 1.5em;
+}
+
+.prose ul {
+  list-style-type: disc;
+}
+
+.prose ol:not([type]) {
+  list-style-type: decimal;
+}
+
+.prose figure.table {
+  display: block;
+  overflow-x: auto;
+}
+
+.prose th,
+.prose td {
+  @apply border border-border px-3 py-1;
+}
+
+.prose a {
+  @apply text-primary font-medium underline underline-offset-4 decoration-primary/30 hover:decoration-primary transition-colors;
+}
+
+.prose blockquote {
+  @apply border-l-4 border-primary/30 pl-4 italic;
+}
+
+.prose code {
+  @apply rounded bg-muted px-1 py-0.5 font-mono text-base;
+}
+
+.prose pre {
+  @apply rounded-lg bg-muted p-4 overflow-x-auto;
+}
+
+.prose img {
+  @apply rounded-lg;
+}
+
+.prose hr {
+  @apply border-border;
+}
+
+@layer utilities {
+  .animation-delay-200 {
+    animation-delay: 0.2s;
+  }
+  .animation-delay-400 {
+    animation-delay: 0.4s;
+  }
+}
+
+.card-hover {
+  @apply transition-all duration-200 hover:shadow-md hover:bg-muted/50;
+}
+
+@media (max-width: 640px) {
+  .container {
+    @apply px-4;
+  }
+
+  body {
+    font-size: 1.125rem;
+  }
+
+  .font-heading {
+    font-size: 1.1em;
+  }
+}
+
+/* Calendar Styles */
+.rdp {
+  --rdp-cell-size: 40px;
+  --rdp-accent-color: var(--primary);
+  --rdp-background-color: color-mix(in srgb, var(--primary) 10%, transparent);
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .rdp {
+    --rdp-cell-size: 36px;
+  }
+}
+
+.rdp-months {
+  display: flex;
+  justify-content: center;
+}
+
+.rdp-month {
+  background-color: transparent;
+}
+
+.rdp-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0 16px 0;
+  text-align: left;
+}
+
+.rdp-caption_label {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--foreground);
+  font-family: system-ui, "Noto Sans Khmer", sans-serif;
+}
+
+.rdp-head_cell {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  padding: 8px 0;
+  text-align: center;
+}
+
+.rdp-cell {
+  padding: 0;
+  text-align: center;
+}
+
+.rdp-day {
+  width: var(--rdp-cell-size);
+  height: var(--rdp-cell-size);
+  font-size: 16px;
+  border-radius: 9999px;
+  color: var(--foreground);
+  transition: all 0.2s;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: system-ui, "Noto Sans Khmer", sans-serif;
+}
+
+.rdp-day:hover:not(.rdp-day_selected):not(.rdp-day_disabled) {
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.rdp-day_selected {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 500;
+}
+
+.rdp-day_selected:hover {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.rdp-day_today {
+  border: 1px solid var(--primary);
+  background-color: transparent;
+}
+
+.rdp-day_outside {
+  color: var(--muted-foreground);
+  opacity: 0.5;
+}
+
+.rdp-day_disabled {
+  color: var(--muted-foreground);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@keyframes calendarFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-in {
+  animation: calendarFadeIn 0.2s ease-out forwards;
+}
+
+.fade-in-0 {
+  opacity: 0;
+}
+
+.zoom-in-95 {
+  transform: scale(0.95);
+}

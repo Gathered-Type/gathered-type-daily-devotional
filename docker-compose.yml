@@ -1,0 +1,18 @@
+name: daily-devotional
+
+services:
+  postgres:
+    image: "${GTDD_POSTGRES_IMAGE:-postgres:19-alpine}"
+    ports:
+      - "127.0.0.1:${GTDD_POSTGRES_PORT:-5440}:5432"
+    environment:
+      POSTGRES_USER: devotional
+      POSTGRES_DB: devotional
+      POSTGRES_PASSWORD: "${GTDD_POSTGRES_PASSWORD:?Run node scripts/setup-local.mjs first}"
+    volumes:
+      - ./.postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -h 127.0.0.1 -U devotional -d devotional]
+      interval: 2s
+      timeout: 3s
+      retries: 20

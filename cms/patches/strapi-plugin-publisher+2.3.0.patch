@@ -1,0 +1,222 @@
+diff --git a/node_modules/strapi-plugin-publisher/dist/admin/index.js b/node_modules/strapi-plugin-publisher/dist/admin/index.js
+--- a/node_modules/strapi-plugin-publisher/dist/admin/index.js
++++ b/node_modules/strapi-plugin-publisher/dist/admin/index.js
+@@ -9,6 +9,7 @@
+ const reactIntl = require("react-intl");
+ const designSystem = require("@strapi/design-system");
+ const icons = require("@strapi/icons");
++const { fromDate, toCalendarDate, toCalendarDateTime } = require("@internationalized/date");
+ const _interopDefault = (e) => e && e.__esModule ? e : { default: e };
+ const PropTypes__default = /* @__PURE__ */ _interopDefault(PropTypes);
+ const __variableDynamicImportRuntimeHelper = (glob, path, segs) => {
+@@ -66,11 +67,6 @@
+   const [locale, setLocale] = react.useState(browserLocale);
+   const [step, setStep] = react.useState(1);
+   const { getSettings } = useSettings();
+-  function handleDateChange(date) {
+-    if (onChange) {
+-      onChange(date);
+-    }
+-  }
+   const { isLoading, data, isRefetching } = getSettings();
+   react.useEffect(() => {
+     if (!isLoading && !isRefetching) {
+@@ -89,38 +85,53 @@
+       }
+     }
+   }, [isLoading, isRefetching]);
+-  if (!isCreating && !isEditing) {
+-    return null;
+-  }
+-  return /* @__PURE__ */ jsxRuntime.jsxs(jsxRuntime.Fragment, { children: [
+-    /* @__PURE__ */ jsxRuntime.jsxs("div", { id: "action-date-time-picker", children: [
+-      /* @__PURE__ */ jsxRuntime.jsx(designSystem.Typography, { variant: "sigma", textColor: "neutral600", children: formatMessage({
+-        id: getTrad(`action.header.${mode}.title`),
+-        defaultMessage: `${mode} Date`
+-      }) }),
+-      /* @__PURE__ */ jsxRuntime.jsx(
+-        designSystem.DateTimePicker,
+-        {
+-          "aria-label": "datetime picker",
+-          onChange: handleDateChange,
+-          value: executeAt ? new Date(executeAt) : null,
+-          disabled: !isCreating,
+-          step,
+-          locale
+-        }
+-      )
++  const [invalidWallTime, setInvalidWallTime] = react.useState(null);
++  const timeZone = data?.components.dateTimePicker.timeZone;
++  if ((!isCreating && !isEditing) || !timeZone) return null;
++
++  const wallTime = invalidWallTime || (executeAt ? toCalendarDateTime(fromDate(new Date(executeAt), timeZone)) : null);
++  const base = wallTime || toCalendarDateTime(fromDate(new Date(), timeZone));
++  const time = wallTime && [wallTime.hour, wallTime.minute].map(part => String(part).padStart(2, "0")).join(":");
++  const setWallTime = (value) => {
++    try {
++      const instant = value.toDate(timeZone, "reject");
++      setInvalidWallTime(null);
++      onChange(instant);
++    } catch {
++      setInvalidWallTime(value);
++      onChange(undefined);
++    }
++  };
++  return jsxRuntime.jsxs(designSystem.Flex, { direction: "column", alignItems: "stretch", gap: 1, width: "100%", children: [
++    jsxRuntime.jsxs(designSystem.Typography, { variant: "sigma", textColor: "neutral600", children: [
++      formatMessage({ id: getTrad(`action.header.${mode}.title`), defaultMessage: `${mode} Date` }),
++      ` (${timeZone})`
+     ] }),
+-    /* @__PURE__ */ jsxRuntime.jsx("style", { children: `
+-					#action-date-time-picker {
+-							width: 100% !important;
+-					}
+-					#action-date-time-picker > div {
+-					    flex-direction: column !important;
+-					}
+-					#action-date-time-picker > div > div {
+-					    width: 100% !important;
+-					}
+-				` })
++    jsxRuntime.jsx(designSystem.DatePicker, {
++      "aria-label": "Schedule date",
++      value: wallTime ? toCalendarDate(wallTime).toDate("UTC") : undefined,
++      initialDate: toCalendarDate(base).toDate("UTC"),
++      disabled: !isCreating,
++      locale,
++      onChange: (date) => date && setWallTime(base.set({
++        year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate(),
++        hour: wallTime?.hour ?? 0, minute: wallTime?.minute ?? 0, second: 0, millisecond: 0
++      }))
++    }),
++    jsxRuntime.jsx(designSystem.TimePicker, {
++      "aria-label": "Schedule time",
++      value: time || undefined,
++      disabled: !isCreating,
++      step,
++      onChange: (value) => {
++        if (!value) return;
++        const [hour, minute] = value.split(":").map(Number);
++        setWallTime(base.set({ hour, minute, second: 0, millisecond: 0 }));
++      }
++    }),
++    invalidWallTime && jsxRuntime.jsx(designSystem.Typography, {
++      role: "alert", textColor: "danger600", children: "Choose a time outside the daylight saving change."
++    })
+   ] });
+ };
+ ActionDateTimePicker.propTypes = {
+diff --git a/node_modules/strapi-plugin-publisher/dist/admin/index.mjs b/node_modules/strapi-plugin-publisher/dist/admin/index.mjs
+--- a/node_modules/strapi-plugin-publisher/dist/admin/index.mjs
++++ b/node_modules/strapi-plugin-publisher/dist/admin/index.mjs
+@@ -1,3 +1,4 @@
++import { fromDate, toCalendarDate, toCalendarDateTime } from "@internationalized/date";
+ import { useRef, useEffect, useState } from "react";
+ import PropTypes from "prop-types";
+ import { jsxs, Fragment, jsx } from "react/jsx-runtime";
+@@ -5,7 +6,7 @@
+ import { useFetchClient, useNotification, useForm, useAPIErrorHandler, useRBAC, unstable_useContentManagerContext, unstable_useDocument } from "@strapi/strapi/admin";
+ import { useQuery, useQueryClient, useMutation } from "react-query";
+ import { useIntl } from "react-intl";
+-import { Typography, DateTimePicker, Button, Flex } from "@strapi/design-system";
++import { Typography, DatePicker, TimePicker, Button, Flex } from "@strapi/design-system";
+ import { PaperPlane, Pencil, Trash, Check, Cross } from "@strapi/icons";
+ const __variableDynamicImportRuntimeHelper = (glob, path, segs) => {
+   const v = glob[path];
+@@ -62,11 +63,6 @@
+   const [locale, setLocale] = useState(browserLocale);
+   const [step, setStep] = useState(1);
+   const { getSettings } = useSettings();
+-  function handleDateChange(date) {
+-    if (onChange) {
+-      onChange(date);
+-    }
+-  }
+   const { isLoading, data, isRefetching } = getSettings();
+   useEffect(() => {
+     if (!isLoading && !isRefetching) {
+@@ -85,38 +81,53 @@
+       }
+     }
+   }, [isLoading, isRefetching]);
+-  if (!isCreating && !isEditing) {
+-    return null;
+-  }
+-  return /* @__PURE__ */ jsxs(Fragment, { children: [
+-    /* @__PURE__ */ jsxs("div", { id: "action-date-time-picker", children: [
+-      /* @__PURE__ */ jsx(Typography, { variant: "sigma", textColor: "neutral600", children: formatMessage({
+-        id: getTrad(`action.header.${mode}.title`),
+-        defaultMessage: `${mode} Date`
+-      }) }),
+-      /* @__PURE__ */ jsx(
+-        DateTimePicker,
+-        {
+-          "aria-label": "datetime picker",
+-          onChange: handleDateChange,
+-          value: executeAt ? new Date(executeAt) : null,
+-          disabled: !isCreating,
+-          step,
+-          locale
+-        }
+-      )
++  const [invalidWallTime, setInvalidWallTime] = useState(null);
++  const timeZone = data?.components.dateTimePicker.timeZone;
++  if ((!isCreating && !isEditing) || !timeZone) return null;
++
++  const wallTime = invalidWallTime || (executeAt ? toCalendarDateTime(fromDate(new Date(executeAt), timeZone)) : null);
++  const base = wallTime || toCalendarDateTime(fromDate(new Date(), timeZone));
++  const time = wallTime && [wallTime.hour, wallTime.minute].map(part => String(part).padStart(2, "0")).join(":");
++  const setWallTime = (value) => {
++    try {
++      const instant = value.toDate(timeZone, "reject");
++      setInvalidWallTime(null);
++      onChange(instant);
++    } catch {
++      setInvalidWallTime(value);
++      onChange(undefined);
++    }
++  };
++  return jsxs(Flex, { direction: "column", alignItems: "stretch", gap: 1, width: "100%", children: [
++    jsxs(Typography, { variant: "sigma", textColor: "neutral600", children: [
++      formatMessage({ id: getTrad(`action.header.${mode}.title`), defaultMessage: `${mode} Date` }),
++      ` (${timeZone})`
+     ] }),
+-    /* @__PURE__ */ jsx("style", { children: `
+-					#action-date-time-picker {
+-							width: 100% !important;
+-					}
+-					#action-date-time-picker > div {
+-					    flex-direction: column !important;
+-					}
+-					#action-date-time-picker > div > div {
+-					    width: 100% !important;
+-					}
+-				` })
++    jsx(DatePicker, {
++      "aria-label": "Schedule date",
++      value: wallTime ? toCalendarDate(wallTime).toDate("UTC") : undefined,
++      initialDate: toCalendarDate(base).toDate("UTC"),
++      disabled: !isCreating,
++      locale,
++      onChange: (date) => date && setWallTime(base.set({
++        year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate(),
++        hour: wallTime?.hour ?? 0, minute: wallTime?.minute ?? 0, second: 0, millisecond: 0
++      }))
++    }),
++    jsx(TimePicker, {
++      "aria-label": "Schedule time",
++      value: time || undefined,
++      disabled: !isCreating,
++      step,
++      onChange: (value) => {
++        if (!value) return;
++        const [hour, minute] = value.split(":").map(Number);
++        setWallTime(base.set({ hour, minute, second: 0, millisecond: 0 }));
++      }
++    }),
++    invalidWallTime && jsx(Typography, {
++      role: "alert", textColor: "danger600", children: "Choose a time outside the daylight saving change."
++    })
+   ] });
+ };
+ ActionDateTimePicker.propTypes = {

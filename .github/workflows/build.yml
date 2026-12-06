@@ -1,0 +1,77 @@
+name: Build checks
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cms:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: cms
+    env:
+      STRAPI_TELEMETRY_DISABLED: 'true'
+    services:
+      postgres:
+        image: postgres:19-alpine
+        env:
+          POSTGRES_USER: devotional
+          POSTGRES_PASSWORD: isolated-ci-build-only
+          POSTGRES_DB: devotional_publication_test
+        ports: ['127.0.0.1:5440:5432']
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U devotional -d devotional_publication_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: cms/package-lock.json
+      - run: npm ci --no-audit
+      - run: npm test
+      - run: NODE_ENV=production npm run build
+      - name: Verify PostgreSQL publication and reader permissions
+        env:
+          POSTGRES_PASSWORD: isolated-ci-build-only
+          TZ: America/Los_Angeles
+        run: |
+          export DATABASE_URL="postgresql://devotional:${POSTGRES_PASSWORD}@127.0.0.1:5440/devotional_publication_test"
+          npm run test:publishing
+
+  web:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm test:build
+      - run: pnpm test:content
+      - run: pnpm test:publishing
+      - run: pnpm typecheck:tsc

@@ -1,0 +1,118 @@
+diff --git a/node_modules/@strapi/upload/dist/server/services/upload.js b/node_modules/@strapi/upload/dist/server/services/upload.js
+index 30e04bf..bb939f1 100644
+--- a/node_modules/@strapi/upload/dist/server/services/upload.js
++++ b/node_modules/@strapi/upload/dist/server/services/upload.js
+@@ -8,6 +8,7 @@ var fs = require('fs');
+ var fse = require('fs-extra');
+ var _ = require('lodash');
+ var mimeTypes = require('mime-types');
++var mimeValidation = require('../utils/mime-validation.js');
+ var utils = require('@strapi/utils');
+ var constants = require('../constants.js');
+ var index = require('../utils/index.js');
+@@ -156,18 +157,19 @@ var upload = (({ strapi })=>{
+         }
+         return entries.map((entry)=>entry.id);
+     }
+-    async function formatFileInfo({ filename, type, size }, fileInfo = {}, metas = {}) {
++    async function formatFileInfo({ filename, type, size, verifiedExt }, fileInfo = {}, metas = {}) {
+         const fileService = index.getService('file');
+         const imageManipulationService = index.getService('image-manipulation');
+         if (!isValidFilename(filename)) {
+             throw new ApplicationError('File name contains invalid characters');
+         }
+-        let ext = path__default.default.extname(filename);
++        const originalExt = path__default.default.extname(filename);
++        let ext = verifiedExt || originalExt;
+         if (!ext) {
+             ext = `.${mimeTypes.extension(type)}`;
+         }
+         const usedName = (fileInfo.name || filename).normalize();
+-        const basename = path__default.default.basename(usedName, ext);
++        const basename = path__default.default.basename(usedName, originalExt || ext);
+         // Prevent null characters in file name
+         if (!isValidFilename(filename)) {
+             throw new ApplicationError('File name contains invalid characters');
+@@ -207,12 +209,20 @@ var upload = (({ strapi })=>{
+     async function enhanceAndValidateFile(file, fileInfo, metas) {
+         // Prefer detected MIME type from security validation. Treat application/octet-stream as
+         // undeclared so we use detected type when the client sends no real Content-Type.
+-        const detected = file.detectedMimeType;
++        const security = strapi.config.get('plugin::upload').security;
++        let detected = file.detectedMimeType;
++        if (security?.verifiedExtensions) {
++            // Also protect service callers that bypass the HTTP upload validators.
++            const result = await mimeValidation.validateFile(file, security, strapi);
++            if (!result.isValid) throw new ApplicationError(result.error.message);
++            detected = result.detectedMime;
++        }
+         const declared = file.mimetype || '';
+         const mimeType = detected || (declared && declared !== 'application/octet-stream' ? declared : undefined) || 'application/octet-stream';
+         const currentFile = await formatFileInfo({
+             filename: file.originalFilename ?? 'unamed',
+             type: mimeType,
++            verifiedExt: security?.verifiedExtensions?.[mimeType],
+             size: file.size
+         }, fileInfo, {
+             ...metas,
+@@ -436,11 +446,12 @@ var upload = (({ strapi })=>{
+             // respect sizeLimit too. Checked before any provider write, and measured on
+             // the same post-optimization file as the create path (uploadFileAndPersist).
+             await index.getService('provider').checkFileSize(fileData);
+-            // keep a constant hash and extension so the file url doesn't change when the file is replaced
+-            ___default.default.assign(fileData, {
+-                hash: dbFile.hash,
+-                ext: dbFile.ext
+-            });
++            // Keep the URL when the existing suffix serves the verified media type.
++            fileData.hash = dbFile.hash;
++            if (!config.security?.verifiedExtensions ||
++                mimeTypes.lookup(dbFile.ext) === mimeTypes.lookup(fileData.ext)) {
++                fileData.ext = dbFile.ext;
++            }
+             // A plain replace sends no folder, so `formatFileInfo` resolved folderPath to
+             // '/' while the relation survived — and folder deletion selects by folderPath,
+             // which orphaned the file. An explicitly sent folder still moves it.
+diff --git a/node_modules/@strapi/upload/dist/server/utils/mime-validation.js b/node_modules/@strapi/upload/dist/server/utils/mime-validation.js
+index 521ac98..9166f10 100644
+--- a/node_modules/@strapi/upload/dist/server/utils/mime-validation.js
++++ b/node_modules/@strapi/upload/dist/server/utils/mime-validation.js
+@@ -15,10 +15,15 @@ async function readFileChunk(filePath, chunkSize = 4100) {
+         await file.close();
+     }
+ }
+-async function detectMimeType(file) {
++async function detectMimeType(file, inspectFile = false) {
+     let buffer;
+     // Support multiple property names used by different multipart parsers (formidable uses filepath)
+     const filePath = file.filepath ?? file.path ?? file.tempFilePath ?? file.filePath;
++    if (filePath && inspectFile) {
++        // A valid media signature can follow metadata larger than the probe buffer.
++        const { fileTypeFromFile } = await import('file-type');
++        return (await fileTypeFromFile(filePath))?.mime;
++    }
+     if (filePath) {
+         try {
+             buffer = await readFileChunk(filePath, 4100);
+@@ -154,7 +159,7 @@ async function validateFile(file, config, strapi) {
+     // Run content detection.
+     let detectedMime;
+     try {
+-        detectedMime = await detectMimeType(file);
++        detectedMime = await detectMimeType(file, Boolean(config.verifiedExtensions));
+     } catch (error) {
+         const errMsg = error instanceof Error ? error.message : String(error);
+         strapi.log.warn(`Failed to detect MIME type from file: ${errMsg}`, {
+@@ -162,6 +167,12 @@ async function validateFile(file, config, strapi) {
+             error: errMsg
+         });
+     }
++    if (config.verifiedExtensions) {
++        if (!detectedMime || !Object.hasOwn(config.verifiedExtensions, detectedMime)) {
++            return validateAllowBanLists(undefined, fileName, declaredMimeType, detectedMime, config);
++        }
++        return validateAllowBanLists(detectedMime, fileName, declaredMimeType, detectedMime, config);
++    }
+     const declaredMatchesExtension = !isDeclaredGeneric(declaredMimeType) && expectedMimeFromExt !== null && expectedMimeFromExt !== undefined && (matchesMimePattern(declaredMimeType, [
+         expectedMimeFromExt
+     ]) || matchesMimePattern(expectedMimeFromExt, [

@@ -1,0 +1,115 @@
+{
+  "kind": "collectionType",
+  "collectionName": "posts",
+  "info": {
+    "singularName": "post",
+    "pluralName": "posts",
+    "displayName": "Post",
+    "description": ""
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "attributes": {
+    "Title": {
+      "type": "string",
+      "required": true
+    },
+    "MP3Audio": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "files",
+        "audios"
+      ]
+    },
+    "BiblePassage": {
+      "type": "string"
+    },
+    "FeaturedImage": {
+      "type": "media",
+      "multiple": false,
+      "required": true,
+      "allowedTypes": [
+        "images",
+        "files"
+      ]
+    },
+    "YearlyBibleReading": {
+      "type": "string"
+    },
+    "tags": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::tag.tag",
+      "mappedBy": "posts"
+    },
+    "categories": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::category.category",
+      "mappedBy": "posts"
+    },
+    "authors": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::author.author",
+      "mappedBy": "posts"
+    },
+    "Slug": {
+      "type": "string",
+      "unique": true,
+      "required": true
+    },
+    "BibleVerse": {
+      "type": "text"
+    },
+    "Poem": {
+      "type": "text"
+    },
+    "Thought": {
+      "type": "text"
+    },
+    "AudioPlays": {
+      "type": "integer",
+      "default": 0
+    },
+    "Views": {
+      "type": "integer",
+      "required": false,
+      "default": 0
+    },
+    "Devotional": {
+      "type": "customField",
+      "options": {
+        "preset": "defaultHtml"
+      },
+      "customField": "plugin::ckeditor5.CKEditor"
+    },
+    "SocialTitle": {
+      "type": "string"
+    },
+    "SocialDescription": {
+      "type": "text"
+    },
+    "DatePublished": {
+      "type": "datetime",
+      "required": false
+    }
+  },
+  "config": {
+    "metadatas": {
+      "Views": {
+        "edit": {
+          "editable": false
+        }
+      },
+      "AudioPlays": {
+        "edit": {
+          "editable": false
+        }
+      }
+    }
+  }
+}
