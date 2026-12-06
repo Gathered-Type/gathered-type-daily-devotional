@@ -17,8 +17,8 @@
   },
   "dependencies": {
     "@_sh/strapi-plugin-ckeditor": "8.0.0",
-    "@aws-sdk/client-s3": "3.1023.0",
-    "@aws-sdk/lib-storage": "3.1023.0",
+    "@aws-sdk/client-s3": "3.1184.0",
+    "@aws-sdk/lib-storage": "3.1184.0",
     "@internationalized/date": "3.12.4",
     "@strapi/design-system": "2.5.0",
     "@strapi/icons": "2.5.0",
