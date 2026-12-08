@@ -11,3 +11,9 @@ Keep credentials, uploads, database files, and build output out of version contr
 The local Strapi plugin in `cms/src/plugins/database-backups/` owns the Super Admin Settings page, the admin-only routes, and the schedule and run history in Strapi's plugin store. `cms/config/cron-tasks.js` adds only the hourly backup check. Publishing and content-cache jobs are registered separately through `strapi.cron.add`.
 
 Use `BACKUP_S3_ENDPOINT`, `BACKUP_S3_BUCKET`, `BACKUP_S3_ACCESS_KEY_ID`, and `BACKUP_S3_SECRET_ACCESS_KEY` with a private bucket separate from media. `BACKUP_S3_REGION` and `BACKUP_S3_PREFIX` are optional. Keep the feature inert without the required storage settings. Keep credentials out of API responses and logs, keep database changes additive, and hold the PostgreSQL advisory lock through each streamed, verified backup and retention pass.
+
+## How this repository is maintained
+
+This is the open source project, and changes are made here directly. The maintainers also run a separate private installation of the same software. A feature meant for both is implemented in each, written here with invented names, content and examples. Nothing that identifies that installation belongs in this repository, its commit messages or its pull requests.
+
+Maintainers commit with the project identity, the author of the existing commits on `main` (`git log -1 --format='%an <%ae>' origin/main`). A change goes through a pull request so the checks run, and reaches `main` as a fast-forward to the checked commit, so every commit on `main` carries the project identity. In your own installation or fork, change the code freely.
