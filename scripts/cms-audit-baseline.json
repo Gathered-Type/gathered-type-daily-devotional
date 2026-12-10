@@ -90,5 +90,32 @@
       "node_modules/koa-session/node_modules/zod"
     ],
     "reason": "The Zod 3 copy in koa-session validates server-configured options at startup. The separate koa-body copy uses patched Zod 4.6.7."
+  },
+  {
+    "advisory": "GHSA-4x64-245j-54h4",
+    "package": "css-what",
+    "severity": "moderate",
+    "paths": [
+      "node_modules/css-what"
+    ],
+    "reason": "This copy only formats error messages in Strapi’s optional webpack admin build. Its selectors come from that tool’s own style rules, never from reader or editor input."
+  },
+  {
+    "advisory": "GHSA-2xp8-p559-r942",
+    "package": "css-what",
+    "severity": "moderate",
+    "paths": [
+      "node_modules/css-what"
+    ],
+    "reason": "The affected parser sits under the error formatter of Strapi’s optional webpack admin build and only parses that tool’s own short selectors."
+  },
+  {
+    "advisory": "GHSA-9j36-46c5-8qff",
+    "package": "css-what",
+    "severity": "moderate",
+    "paths": [
+      "node_modules/css-what"
+    ],
+    "reason": "The error formatter of Strapi’s optional webpack admin build never serializes selectors, and the CMS server does not load this copy."
   }
 ]

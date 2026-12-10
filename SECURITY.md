@@ -4,7 +4,7 @@ Report vulnerabilities using GitHub private vulnerability reporting on the [Gath
 
 ## CMS dependency audit exceptions
 
-Reviewed December 4, 2026. Recheck when Strapi or the affected dependencies release compatible updates.
+Reviewed December 4, 2026. The `css-what` entries were added December 9, 2026. Recheck when Strapi or the affected dependencies release compatible updates.
 
 The [reviewed baseline](scripts/cms-audit-baseline.json) records each advisory, its severity, and the package locations reported by npm.
 
@@ -18,3 +18,6 @@ The [reviewed baseline](scripts/cms-audit-baseline.json) records each advisory, 
 - [GHSA-7m2v-44vx-v55w](https://github.com/advisories/GHSA-7m2v-44vx-v55w) (`react-router`, moderate). Strapi’s client-side admin navigation uses application-defined routes and does not pass reader input to React Router redirects.
 - [GHSA-x8j4-g9rr-8j87](https://github.com/advisories/GHSA-x8j4-g9rr-8j87) (`react-router`, high). Strapi uses React Router 6 in the admin browser, so reader requests never run the affected path matcher on the server.
 - [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5) (`zod`, high). The Zod 3 copy in koa-session validates server-configured options at startup. The separate koa-body copy uses patched Zod 4.6.7.
+- [GHSA-4x64-245j-54h4](https://github.com/advisories/GHSA-4x64-245j-54h4) (`css-what`, moderate). This copy only formats error messages in Strapi’s optional webpack admin build. Its selectors come from that tool’s own style rules, never from reader or editor input.
+- [GHSA-2xp8-p559-r942](https://github.com/advisories/GHSA-2xp8-p559-r942) (`css-what`, moderate). The affected parser sits under the error formatter of Strapi’s optional webpack admin build and only parses that tool’s own short selectors.
+- [GHSA-9j36-46c5-8qff](https://github.com/advisories/GHSA-9j36-46c5-8qff) (`css-what`, moderate). The error formatter of Strapi’s optional webpack admin build never serializes selectors, and the CMS server does not load this copy.
