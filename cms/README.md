@@ -12,6 +12,12 @@ directory. Open <http://127.0.0.1:1340/admin> to create the first administrator.
 For a built deployment run `NODE_ENV=production npm run build` followed by
 `NODE_ENV=production npm start`. The Docker
 build is `docker build -t gtdd-cms-local .`. Its liveness check uses `/_health`.
+Each release publishes the same image as
+`ghcr.io/gathered-type/gathered-type-daily-devotional-cms`. The
+[Compose bundle](../deploy/compose/README.md) runs it with the reader and PostgreSQL.
+The image holds no installation settings. The admin panel calls the address it
+is opened from, so one image works behind any public address. Serve the CMS at
+the root of its own host name.
 
 Create the database with the CMS role as owner. For managed PostgreSQL,
 ask the database administrator to enable `pg_trgm` if the CMS role cannot
@@ -77,7 +83,9 @@ Run a single CMS instance for the scheduler and cache outbox.
 The signed refresh sends `devotional.content.changed` to
 `FRONTEND_URL/api/revalidate` and warms the homepage after acknowledgement.
 The CMS retries pending delivery every minute and refreshes at 07:00 site
-time. Use an HTTPS origin or a loopback HTTP origin.
+time. Use an HTTPS origin or a loopback HTTP origin. Plain HTTP is also accepted
+for a host name without a dot, such as `http://web:3460`, which is how one
+container reaches another on a private network.
 With either refresh setting absent, startup logs that refresh is disabled.
 
 Run `npm test` for unit tests. Set `DATABASE_URL` to a disposable local PostgreSQL database named `devotional_publication_test` for `npm run test:publishing`.
