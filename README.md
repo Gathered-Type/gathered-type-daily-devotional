@@ -15,8 +15,12 @@ cd gathered-type-daily-devotional
 
 The [setup guide](docs/daily-devotional-setup.md) covers local setup, branding, publishing, and hosting. The [localization guide](docs/localization.md) covers languages and the publication timezone.
 
+## Run from published images
+
+The quick way to run the project on a server is the [Docker Compose bundle](deploy/compose/README.md). It runs published images of the CMS and the reader with PostgreSQL, so nothing is built on the server. The same images serve every installation: addresses, language, name and every other setting are read when the containers start. Building from source, as above, remains the way to change the code.
+
 ## Development
 
 Use Node.js 24 (22.12 or later) and pnpm 10.32.1. See the [reader](web/README.md) and [CMS](cms/README.md) for checks and environment settings.
 
-The source is [MIT licensed](LICENSE). This is a source-only release. Operators build the Strapi admin locally. Its CKEditor 5 dependency is GPL-2.0-or-later unless commercially licensed. See [third-party notices](THIRD_PARTY_NOTICES.md).
+The source is [MIT licensed](LICENSE). Each tagged release also publishes container images of the CMS and the reader. The CMS image contains the built Strapi admin. Its CKEditor 5 dependency is GPL-2.0-or-later unless commercially licensed, which needs your own build. See [third-party notices](THIRD_PARTY_NOTICES.md).

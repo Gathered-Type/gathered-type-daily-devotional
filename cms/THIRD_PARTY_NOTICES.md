@@ -2,7 +2,8 @@
 
 Gathered Type's own source is MIT-licensed. Installed packages retain their
 upstream license terms. The repository contains dependency references and
-patches to Publisher and Strapi's upload package. Operators build the admin JavaScript and Docker image
+patches to Publisher and Strapi's upload package. Tagged releases publish a Docker image that
+contains the built admin JavaScript in `GPL` mode. Operators can also build both
 locally. The CMS favicon is original artwork.
 
 ## CKEditor 5

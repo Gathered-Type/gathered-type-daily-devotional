@@ -19,8 +19,6 @@ import { contentLocale } from "@/lib/i18n/locale"
 import { constructMetadata } from "@/lib/metadata"
 import { absoluteUrl, siteConfig } from "@/lib/site-config"
 
-export const revalidate = 21600
-
 interface DevotionalPageProps {
   params: Promise<{ year: string; month: string; day: string; slug: string }>
 }

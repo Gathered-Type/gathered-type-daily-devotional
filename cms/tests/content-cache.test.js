@@ -83,6 +83,22 @@ test('ignores non-public models and rejects destinations that could disclose the
   }
 });
 
+test('plain HTTP is limited to loopback and private service names', async () => {
+  const f = fixture();
+  const delivered = [];
+  const fetchImpl = async (url) => { delivered.push(url); return new Response('{"revalidated":true}'); };
+  for (const origin of ['http://127.0.0.1:3460', 'http://localhost:3460', 'http://web:3460', 'http://devotional-reader:3460']) {
+    const cache = createContentCache({ strapi: f.strapi, secret, origin, fetchImpl });
+    await cache.markDirty('publication'); await cache.flush();
+    assert.equal(delivered.at(-2), origin + '/api/revalidate');
+  }
+  // Addresses that can leave the private network still need HTTPS.
+  for (const origin of ['http://reader.example.org', 'http://web.internal:3460', 'http://10.0.0.5:3460', 'http://192.168.1.20',
+    'http://[fd00::5]:3460', 'http://2130706434', 'http://0x0a000005', 'http://1web:3460', 'ftp://web']) {
+    assert.throws(() => createContentCache({ strapi: f.strapi, secret, origin }), /FRONTEND_URL/, origin);
+  }
+});
+
 test('registers publish/unpublish/delete signals, durable startup reconciliation, and the site-local 6 AM safety job', async () => {
   const f = fixture();
   const stop = await registerContentCache(f.strapi, { FRONTEND_URL: 'https://reader.example.org', REVALIDATE_SECRET: secret, SITE_TIMEZONE: 'America/New_York' });

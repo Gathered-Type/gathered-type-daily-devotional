@@ -10,12 +10,16 @@ function optionalHttpUrl(value: string | undefined) {
   return url
 }
 
+// Next.js compiles `process.env.NEXT_PUBLIC_*` into a build. A lookup by name
+// stays a start-up read, so one build serves any site.
+const startupSetting = (name: string) => process.env[name]
+
 const logo = process.env.SITE_LOGO?.trim()
 
 export const siteConfig = {
   name: process.env.SITE_NAME?.trim() || message("siteName"),
   description: process.env.SITE_DESCRIPTION?.trim() || message("siteDescription"),
-  origin: optionalHttpUrl(process.env.NEXT_PUBLIC_SERVER_URL)?.origin,
+  origin: optionalHttpUrl(startupSetting("NEXT_PUBLIC_SERVER_URL"))?.origin,
   logo: logo && logo.startsWith("/") && !logo.startsWith("//")
     ? logo
     : optionalHttpUrl(logo)?.href ?? "/logo.svg",
@@ -25,7 +29,7 @@ export const siteConfig = {
     { name: "Instagram", url: optionalHttpUrl(process.env.SITE_INSTAGRAM_URL)?.href },
     { name: "YouTube", url: optionalHttpUrl(process.env.SITE_YOUTUBE_URL)?.href },
   ],
-  gaId: process.env.NEXT_PUBLIC_GA_ID?.trim(),
+  gaId: startupSetting("NEXT_PUBLIC_GA_ID")?.trim(),
 }
 
 export function absoluteUrl(path: string): string | undefined {

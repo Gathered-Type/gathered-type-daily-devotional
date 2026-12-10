@@ -1,12 +1,12 @@
 import type { MetadataRoute } from "next"
+import { connection } from "next/server"
 import { fetchDevotionalList } from "@/lib/api"
 import { fetchPaginatedResources } from "@/lib/resource-api"
 import { dateToUrlPath } from "@/lib/date-utils"
 import { siteConfig } from "@/lib/site-config"
 
-export const revalidate = 900
-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  await connection()
   const origin = siteConfig.origin
   if (!origin) return []
 

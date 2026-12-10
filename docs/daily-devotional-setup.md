@@ -67,6 +67,12 @@ The health URLs check liveness. The homepage starts empty. After publishing, ope
 
 ## Host it yourself
 
+### From published images
+
+The quick way is the [Docker Compose bundle](../deploy/compose/README.md). It runs PostgreSQL and published images of the CMS and the reader on one server, with nothing to build. Its guide covers the first start, the first administrator, reader tokens, upgrades and backups. The same images serve every installation because both apps read their settings when they start.
+
+### Built from source
+
 Stop both development servers and leave PostgreSQL running. Build and start the CMS first, then the reader in a second terminal.
 
 ```sh
@@ -78,9 +84,9 @@ cd web && export NEXT_TELEMETRY_DISABLED=1
 pnpm build && pnpm start --hostname 127.0.0.1 --port "${GTDD_READER_PORT:-3460}"
 ```
 
-Run the same verification commands. Create the first Strapi administrator on a private connection before exposing the CMS. On an empty database, the first visitor can register as administrator. Keep PostgreSQL, the CMS API, and the admin private where possible. Expose only the media URLs readers need. Use persistent storage for uploads and HTTPS at the reverse proxy. Enable `TRUST_PROXY` on the CMS only behind a trusted proxy that sets forwarded headers. Set the public CMS `URL` and reader `NEXT_PUBLIC_SERVER_URL` before building. Set `STRAPI_API_URL` to the CMS connection address and `STRAPI_MEDIA_URL` to its public upload origin if they differ. Point CMS `FRONTEND_URL` at the reader's HTTPS origin and share a fresh `REVALIDATE_SECRET`. Run one CMS instance for scheduling and refresh. Back up the database and uploads. To move an existing pre-19 local database, dump it with the old PostgreSQL server, move its data directory aside, then restore into a fresh PostgreSQL 19 cluster.
+Run the same verification commands. Create the first Strapi administrator on a private connection before exposing the CMS. On an empty database, the first visitor can register as administrator. Keep PostgreSQL, the CMS API, and the admin private where possible. Expose only the media URLs readers need. Use persistent storage for uploads and HTTPS at the reverse proxy. Enable `TRUST_PROXY` on the CMS only behind a trusted proxy that sets forwarded headers. Set the public CMS `URL` and reader `NEXT_PUBLIC_SERVER_URL` before starting. Both apps read their settings at start-up, so a changed setting needs a restart and no rebuild. The one exception is `STRAPI_ADMIN_CKEDITOR_LICENSE_KEY`, which is fixed when the admin is built. Set `STRAPI_API_URL` to the CMS connection address and `STRAPI_MEDIA_URL` to its public upload origin if they differ. Point CMS `FRONTEND_URL` at the reader's HTTPS origin, or at its service name such as `http://web:3460` when both run in one private container network, and share a fresh `REVALIDATE_SECRET`. Run one CMS instance for scheduling and refresh. Back up the database and uploads. To move an existing pre-19 local database, dump it with the old PostgreSQL server, move its data directory aside, then restore into a fresh PostgreSQL 19 cluster.
 
-Use the [CMS](../cms/README.md) and [reader](../web/README.md) environment references for hosting. The CMS has a Dockerfile for a local build. Operators build their own admin, which uses GPL-2.0-or-later CKEditor 5 by default. See [third-party notices](../THIRD_PARTY_NOTICES.md).
+Use the [CMS](../cms/README.md) and [reader](../web/README.md) environment references for hosting. Both apps have a Dockerfile for a local build. The published CMS image and a default local build use GPL-2.0-or-later CKEditor 5 in the admin. See [third-party notices](../THIRD_PARTY_NOTICES.md).
 
 ## Optional integrations
 

@@ -7,18 +7,9 @@ import { ErrorFallbackImage } from "@/components/error-fallback-image"
 import { notFound } from "next/navigation"
 import { Tag } from "lucide-react"
 
-// Force static generation for better caching
-export const dynamic = "force-static"
-export const fetchCache = "force-cache"
-export const revalidate = 21600
-
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { fetchDevotionalsByTag } from "@/lib/api"
 import { TagBadge } from "@/components/tag-badge"
-
-// Note: generateStaticParams removed because Khmer tag names create 
-// URL-encoded paths that exceed filesystem filename length limits (ENAMETOOLONG).
-// Pages will be generated on-demand via ISR instead.
 
 interface TagPageProps {
   params: Promise<{

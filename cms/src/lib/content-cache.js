@@ -10,10 +10,13 @@ const { getSiteTimezone } = require('./site-timezone');
 function frontendOrigin(value) {
   const url = new URL(value);
   const isLoopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
-  const localHttp = url.protocol === 'http:' && isLoopback;
+  // A name without a dot, such as a Compose service name, is resolved on the
+  // private network this server is attached to, not on the public internet.
+  const isPrivateName = /^[a-z][a-z0-9_-]*$/.test(url.hostname);
+  const localHttp = url.protocol === 'http:' && (isLoopback || isPrivateName);
   if ((url.protocol !== 'https:' && !localHttp) ||
       url.username || url.password || url.pathname !== '/' || url.search || url.hash) {
-    throw new Error('FRONTEND_URL must be an HTTPS origin or a loopback HTTP origin');
+    throw new Error('FRONTEND_URL must be an HTTPS origin, or an HTTP origin on loopback or a private service name');
   }
   return url.origin;
 }

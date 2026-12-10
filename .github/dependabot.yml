@@ -32,8 +32,20 @@ updates:
       interval: weekly
     open-pull-requests-limit: 3
 
+  - package-ecosystem: docker
+    directory: /web
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+
   - package-ecosystem: docker-compose
     directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+
+  - package-ecosystem: docker-compose
+    directory: /deploy/compose
     schedule:
       interval: weekly
     open-pull-requests-limit: 3

@@ -35,7 +35,9 @@ pnpm dev --hostname 127.0.0.1 --port 3460
 | `NEXT_TELEMETRY_DISABLED` | Set to `1` for the Next.js CLI. The environment template sets it. |
 | `NEXT_PUBLIC_GA_ID` | Optional GA4 measurement ID. Blank disables analytics. |
 
-Build with the intended settings and use the same settings when starting the server. Rebuild after changing the reader or content language, public origin, identity, timezone, or image sources.
+Every setting is read when the server starts, so one build serves any site. Restart after changing a setting. A build needs no settings and no reachable CMS, and nothing from the build machine reaches a page.
+
+The Docker build is `docker build -t gtdd-web-local .`. The image listens on port 3460 and its liveness check uses `/api/health`. Each release publishes the same image as `ghcr.io/gathered-type/gathered-type-daily-devotional-web`. The [Compose bundle](../deploy/compose/README.md) runs it with the CMS and PostgreSQL.
 
 English and Khmer reader catalogs ship in [`lib/i18n`](lib/i18n). Regional tags such as `en-GB` and `km-KH` use the matching base-language catalog and regional date and number formats. Unknown catalogs fall back to English. To add a catalog, copy `en.ts`, preserve its keys and numbered placeholders, and register it in `index.ts`. Each installation has one reader locale. Editors write the publication’s content in Strapi.
 
@@ -68,6 +70,6 @@ Behind a reverse proxy, configure `READER_CLIENT_IP_HEADER` to name a header the
 
 Generate a shared secret with `openssl rand -hex 32` and set it as `REVALIDATE_SECRET` on both apps. On the CMS, point `FRONTEND_URL` at the web origin. On content changes the CMS posts a `devotional.content.changed` event to `/api/revalidate` with `X-Devotional-Timestamp` and `X-Devotional-Signature`. The signature is `sha256=` followed by the hex HMAC-SHA256 of the timestamp, a literal period, and the raw request body. The web app accepts timestamps within five minutes of its own clock and acknowledges recent duplicate revisions without invalidating again in the same process.
 
-A valid event invalidates the `devotional-published-content` tag and the root layout cache, including previously empty date pages. Next.js regenerates content on the next request. Time-based revalidation refreshes content when webhook delivery is unavailable. If you put a CDN in front of the app, let Next.js manage HTML freshness and follow its cache headers.
+The reader renders each page when it is requested and caches the CMS responses behind it. A valid event invalidates the `devotional-published-content` tag, so the next request reads fresh content, including for dates that were empty. Cached responses also expire on their own when webhook delivery is unavailable. Pages are sent with `Cache-Control: private, no-cache, no-store`. If you put a CDN in front of the app, follow those headers.
 
 See [third-party notices](licenses/README.md) for the bundled font and adapted UI primitives. The default artwork is original to this project.
