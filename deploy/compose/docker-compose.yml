@@ -1,0 +1,103 @@
+# Compose bundle for Gathered Type Daily Devotional.
+#
+#   cp .env.example .env   # fill in the values
+#   docker compose up -d --wait
+#
+# Services: PostgreSQL, the CMS (Strapi) and the reader (Next.js). Both
+# application images are published at ghcr.io/gathered-type; pin a version tag.
+# The CMS and the reader listen on 127.0.0.1 only. Put a reverse proxy with
+# HTTPS in front of them. README.md next to this file has the full steps.
+
+services:
+  postgres:
+    image: postgres:19-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: devotional
+      POSTGRES_DB: devotional
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U devotional -d devotional"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  cms:
+    image: ghcr.io/gathered-type/gathered-type-daily-devotional-cms:${DEVOTIONAL_TAG:-0.1.0}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      - DATABASE_URL=postgresql://devotional:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/devotional
+      - APP_KEYS=${APP_KEYS:?set APP_KEYS in .env}
+      - ADMIN_JWT_SECRET=${ADMIN_JWT_SECRET:?set ADMIN_JWT_SECRET in .env}
+      - API_TOKEN_SALT=${API_TOKEN_SALT:?set API_TOKEN_SALT in .env}
+      - TRANSFER_TOKEN_SALT=${TRANSFER_TOKEN_SALT:?set TRANSFER_TOKEN_SALT in .env}
+      - JWT_SECRET=${JWT_SECRET:?set JWT_SECRET in .env}
+      - ENCRYPTION_KEY=${ENCRYPTION_KEY:?set ENCRYPTION_KEY in .env}
+      - URL=${CMS_PUBLIC_URL:?set CMS_PUBLIC_URL in .env}
+      - TRUST_PROXY=${TRUST_PROXY:-true}
+      - SITE_TIMEZONE=${SITE_TIMEZONE:-UTC}
+      # The reader's address inside this Compose network. The CMS uses it to
+      # tell the reader that something was published.
+      - FRONTEND_URL=http://web:3460
+      - REVALIDATE_SECRET=${REVALIDATE_SECRET:?set REVALIDATE_SECRET in .env}
+      # Optional. A name without a value is passed on only when .env sets it.
+      - CORS_ALLOWED_ORIGINS
+      - S3_ACCESS_KEY_ID
+      - S3_SECRET_ACCESS_KEY
+      - S3_BUCKET
+      - S3_PUBLIC_URL
+      - S3_ENDPOINT
+      - S3_REGION
+      - S3_FORCE_PATH_STYLE
+      - BACKUP_S3_ENDPOINT
+      - BACKUP_S3_BUCKET
+      - BACKUP_S3_ACCESS_KEY_ID
+      - BACKUP_S3_SECRET_ACCESS_KEY
+      - BACKUP_S3_REGION
+      - BACKUP_S3_PREFIX
+    volumes:
+      - uploads:/opt/app/public/uploads
+    ports:
+      - "127.0.0.1:${CMS_PORT:-1340}:1340"
+
+  web:
+    image: ghcr.io/gathered-type/gathered-type-daily-devotional-web:${DEVOTIONAL_TAG:-0.1.0}
+    restart: unless-stopped
+    depends_on:
+      cms:
+        condition: service_healthy
+    environment:
+      - NEXT_PUBLIC_SERVER_URL=${NEXT_PUBLIC_SERVER_URL:?set NEXT_PUBLIC_SERVER_URL in .env}
+      - NEXT_PUBLIC_SITE_LOCALE=${NEXT_PUBLIC_SITE_LOCALE:-en}
+      - SITE_TIMEZONE=${SITE_TIMEZONE:-UTC}
+      # The CMS address inside this Compose network, and the public address
+      # browsers use for images and downloads.
+      - STRAPI_API_URL=http://cms:1340
+      - STRAPI_MEDIA_URL=${CMS_PUBLIC_URL:?set CMS_PUBLIC_URL in .env}
+      - STRAPI_API_KEY=${STRAPI_API_KEY:-}
+      - STRAPI_WRITE_API_KEY=${STRAPI_WRITE_API_KEY:-}
+      - REVALIDATE_SECRET=${REVALIDATE_SECRET:?set REVALIDATE_SECRET in .env}
+      # Optional. A name without a value is passed on only when .env sets it.
+      - NEXT_PUBLIC_CONTENT_LOCALE
+      - NEXT_PUBLIC_GA_ID
+      - SITE_NAME
+      - SITE_DESCRIPTION
+      - SITE_LOGO
+      - SITE_FACEBOOK_URL
+      - SITE_INSTAGRAM_URL
+      - SITE_YOUTUBE_URL
+      - SITE_IMAGE_ORIGINS
+      - STRAPI_AUDIO_BUCKET_URL
+      - READER_COUNTERS_ENABLED
+      - READER_CLIENT_IP_HEADER
+    ports:
+      - "127.0.0.1:${READER_PORT:-3460}:3460"
+
+volumes:
+  pgdata:
+  uploads:

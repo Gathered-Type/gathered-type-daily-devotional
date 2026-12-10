@@ -4,7 +4,7 @@ For a fresh install follow [docs/daily-devotional-setup.md](docs/daily-devotiona
 
 The Next.js reader is in `web/`. Reader strings live in `web/lib/i18n/`. Strapi content types live in `cms/src/api/`. Keep publication dates and scheduled publishing aligned with `SITE_TIMEZONE` on both apps. Verify shared changes with both services running against local PostgreSQL.
 
-Keep credentials, uploads, database files, and build output out of version control. Keep third-party notices with bundled assets. The project ships source, and operators build their own admin.
+Keep credentials, uploads, database files, and build output out of version control. Keep third-party notices with bundled assets. The project ships source and, for each tagged release, container images of the CMS and the reader built by `.github/workflows/release.yml`. One image serves every installation, so keep installation settings out of image builds: both apps read them at start-up. Operators can still build their own admin.
 
 ## Database backups
 

@@ -75,3 +75,23 @@ jobs:
       - run: pnpm test:content
       - run: pnpm test:publishing
       - run: pnpm typecheck:tsc
+
+  # Builds both container images the way a release does, then runs them with
+  # the Compose bundle to prove one reader image serves any site.
+  images:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/check-release-version.mjs
+      # No build arguments: an image must not hold any installation's settings.
+      - name: Build the CMS image
+        run: docker build --tag gtdd-cms:check cms
+      - name: Build the reader image
+        run: docker build --tag gtdd-web:check web
+      - name: Run both images with two differently configured readers
+        run: node scripts/test-images.mjs gtdd-cms:check gtdd-web:check

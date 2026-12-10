@@ -1,0 +1,158 @@
+name: Release
+
+# Publishes the CMS and reader container images for a version tag such as
+# v1.2.0, signs them, and attaches the Compose bundle to the GitHub release.
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/gathered-type/gathered-type-daily-devotional
+
+jobs:
+  version:
+    name: Check the release version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - id: check
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: node scripts/check-release-version.mjs
+
+  # Each architecture builds on its own kind of machine. The Strapi admin build
+  # is too slow under emulation.
+  build:
+    name: Build ${{ matrix.service }} for ${{ matrix.arch }}
+    needs: version
+    strategy:
+      matrix:
+        service: [cms, web]
+        arch: [amd64, arm64]
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # No build arguments: an image must not hold any installation's settings.
+      - id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: ${{ matrix.service }}
+          pull: true
+          platforms: linux/${{ matrix.arch }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ needs.version.outputs.version }}
+          outputs: type=image,name=${{ env.IMAGE }}-${{ matrix.service }},push-by-digest=true,name-canonical=true,push=true
+          provenance: mode=max
+          sbom: true
+      - name: Record the image digest
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/digests"
+          touch "$RUNNER_TEMP/digests/${DIGEST#sha256:}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: digests-${{ matrix.service }}-${{ matrix.arch }}
+          path: ${{ runner.temp }}/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  # Runs only after all four builds passed, so the tags never point at half a release.
+  publish:
+    name: Publish and sign ${{ matrix.service }}
+    needs: [version, build]
+    strategy:
+      matrix:
+        service: [cms, web]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: digests-${{ matrix.service }}-*
+          path: ${{ runner.temp }}/digests
+          merge-multiple: true
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Join both architectures under the version and latest tags
+        id: manifest
+        working-directory: ${{ runner.temp }}/digests
+        env:
+          NAME: ${{ env.IMAGE }}-${{ matrix.service }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          sources=()
+          for digest in *; do sources+=("$NAME@sha256:$digest"); done
+          test "${#sources[@]}" -eq 2
+          docker buildx imagetools create -t "$NAME:$VERSION" -t "$NAME:latest" "${sources[@]}"
+          digest="$(docker buildx imagetools inspect "$NAME:$VERSION" --format '{{json .Manifest}}' | jq -er .digest)"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4
+      - name: Sign the image (keyless)
+        env:
+          NAME: ${{ env.IMAGE }}-${{ matrix.service }}
+          DIGEST: ${{ steps.manifest.outputs.digest }}
+        run: cosign sign --yes "$NAME@$DIGEST"
+
+  bundle:
+    name: Attach the Compose bundle to the release
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Create or update the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          # GitHub does not allow release assets whose names start with a dot.
+          cp deploy/compose/.env.example "$RUNNER_TEMP/compose.env.example"
+          cp deploy/compose/README.md "$RUNNER_TEMP/compose-README.md"
+          files=(deploy/compose/docker-compose.yml "$RUNNER_TEMP/compose.env.example" "$RUNNER_TEMP/compose-README.md")
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
+          else
+            gh release create "$RELEASE_TAG" "${files[@]}" --verify-tag --generate-notes
+          fi
