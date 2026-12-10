@@ -29,22 +29,40 @@ const env = {
   STRAPI_API_KEY: token,
   REVALIDATE_SECRET: fixtureSecret,
   SITE_TIMEZONE: "Asia/Bangkok",
+  SITE_NAME: "Fixture Devotional",
   NEXT_PUBLIC_SERVER_URL: origin,
-  NEXT_PUBLIC_SITE_LOCALE: "en",
+  NEXT_PUBLIC_SITE_LOCALE: "en-GB",
+  NEXT_PUBLIC_GA_ID: "G-FIXTURE001",
   NEXT_TELEMETRY_DISABLED: "1",
   NODE_ENV: "production",
 };
+// One build serves any site, so the build sees another site's settings and no
+// CMS. None of them may reach a response from the started server.
+const buildEnv = {
+  PATH: process.env.PATH,
+  SITE_NAME: "Build Only Name",
+  SITE_IMAGE_ORIGINS: "https://build-only-media.example.org",
+  NEXT_PUBLIC_SERVER_URL: "https://build-only.example.org",
+  NEXT_PUBLIC_SITE_LOCALE: "km",
+  NEXT_PUBLIC_CONTENT_LOCALE: "km",
+  NEXT_PUBLIC_GA_ID: "G-BUILDONLY1",
+  NEXT_TELEMETRY_DISABLED: "1",
+  NODE_ENV: "production",
+};
+const buildOnly = /build-only|Build Only Name|G-BUILDONLY1|lang="km"/;
 let next;
 try {
   api.listen(apiPort, "127.0.0.1");
   await once(api, "listening");
-  const build = spawn(process.execPath, ["scripts/build.mjs"], { env, stdio: "inherit" });
+  const build = spawn(process.execPath, ["scripts/build.mjs"], { env: buildEnv, stdio: "inherit" });
   const [code] = await once(build, "exit");
   assert.equal(code, 0, "Production build failed");
   next = spawn(process.execPath, [require.resolve("next/dist/bin/next"), "start", "--hostname", "127.0.0.1", "--port", String(port)], { env, stdio: "inherit" });
   const get = async (path) => {
     const response = await fetch(origin + path, { signal: AbortSignal.timeout(30000) });
-    return { status: response.status, headers: response.headers, text: await response.text() };
+    const text = await response.text();
+    assert.ok(!buildOnly.test(text), `${path} must not carry a build-time setting`);
+    return { status: response.status, headers: response.headers, text };
   };
   let started = false;
   for (let i = 0; i < 100; i++) {
@@ -56,6 +74,14 @@ try {
   assert.equal(old.status, 200);
   assert.ok(old.text.includes(yesterday.Title));
   assert.ok(!old.text.includes(today.Title));
+  for (const setting of ['<html lang="en-GB"', "<title>Fixture Devotional</title>", "G-FIXTURE001", `rel="canonical" href="${origin}"`]) {
+    assert.ok(old.text.includes(setting), `Homepage must use the start-up setting ${setting}`);
+  }
+  assert.ok((await get("/manifest.webmanifest")).text.includes('"lang":"en-GB"'));
+  // Allowed image origins also come from the started server's settings.
+  const optimized = (source) => get(`/_next/image?url=${encodeURIComponent(source)}&w=640&q=75`);
+  assert.equal((await optimized(`${env.STRAPI_API_URL}/uploads/fixture.png`)).status, 200);
+  assert.equal((await optimized("https://build-only-media.example.org/uploads/fixture.png")).status, 400);
   const readsBeforeHits = fixture.reads;
   await get("/"); await get("/");
   assert.equal(fixture.reads, readsBeforeHits, "Cached homepage must avoid new Strapi reads");
@@ -131,7 +157,7 @@ try {
   assert.equal(limited.status, 429);
   assert.ok(Number(limited.headers.get("retry-after")) > 0);
   assert.equal((await get("/resources")).status, 200);
-  console.log(JSON.stringify({ verified: true, checks: ["cached homepage avoids API reads", "signed publication refresh", "homepage warm", "empty day and missing article recover", "configured publication timezone", "archive and sitemap refresh", "non-ASCII slugs", "same-origin published audio and byte ranges", "search response contract and rate limit", "static assets stay cacheable"] }));
+  console.log(JSON.stringify({ verified: true, checks: ["cached homepage avoids API reads", "signed publication refresh", "homepage warm", "empty day and missing article recover", "configured publication timezone", "archive and sitemap refresh", "non-ASCII slugs", "same-origin published audio and byte ranges", "search response contract and rate limit", "static assets stay cacheable", "settings read at start-up, none from the build"] }));
 } finally {
   if (next && next.exitCode === null) {
     next.kill("SIGTERM");

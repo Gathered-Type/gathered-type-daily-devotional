@@ -6,8 +6,6 @@ import Link from "next/link"
 import { constructMetadata } from "@/lib/metadata"
 import { ErrorFallbackImage } from "@/components/error-fallback-image"
 
-// Enable ISR - revalidate every 6 hours (content rarely changes)
-export const revalidate = 21600
 export const metadata = constructMetadata({ title: message("archive"), path: "/archive" })
 
 import { Card, CardContent, CardHeader } from "@/components/ui/card"

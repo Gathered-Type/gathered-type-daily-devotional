@@ -54,6 +54,7 @@ export function createFixtureCms(locale = "en", mode = "empty", { allowPublish =
   let content = mode === "populated" ? all : { posts: [], resources: [] };
   let reads = 0;
   const fixtureImage = readFileSync(new URL("../public/resource-art.svg", import.meta.url));
+  const fixturePixel = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
 
   const server = createServer((request, response) => {
     const url = new URL(request.url, "http://127.0.0.1");
@@ -68,6 +69,9 @@ export function createFixtureCms(locale = "en", mode = "empty", { allowPublish =
     }
     if (url.pathname === "/uploads/fixture.svg") {
       return response.writeHead(200, { "Content-Type": "image/svg+xml" }).end(fixtureImage);
+    }
+    if (url.pathname === "/uploads/fixture.png") {
+      return response.writeHead(200, { "Content-Type": "image/png" }).end(fixturePixel);
     }
     if (url.pathname === "/uploads/fixture.mp3") {
       const audio = Buffer.from("fixture audio");

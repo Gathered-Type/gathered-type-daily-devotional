@@ -15,8 +15,6 @@ import { dateToUrlPath, formatCalendarDate, parseCalendarDay } from "@/lib/date-
 import { message } from "@/lib/i18n"
 import { constructMetadata } from "@/lib/metadata"
 
-export const revalidate = 21600
-
 interface DayPageProps {
   params: Promise<{ year: string; month: string; day: string }>
 }

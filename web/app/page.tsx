@@ -8,8 +8,6 @@ import { message } from "@/lib/i18n"
 import { publicationDay } from "@/lib/publication-date"
 import { siteConfig } from "@/lib/site-config"
 
-export const revalidate = 900
-
 export default async function Home() {
   const today = publicationDay(new Date())
   const [todayPosts, posts] = await Promise.all([fetchDevotionalsByDate(today), fetchDevotionalList(10, today)])

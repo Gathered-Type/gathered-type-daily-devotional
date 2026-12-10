@@ -4,8 +4,6 @@ import { countMessage, message } from "@/lib/i18n"
 import Link from "next/link"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 
-// Enable ISR - revalidate every 6 hours (resources rarely change)
-export const revalidate = 21600
 export const metadata = constructMetadata({ title: message("resources"), path: "/resources" })
 import { fetchPaginatedResources } from "@/lib/resource-api"
 import { Pagination } from "@/components/pagination"

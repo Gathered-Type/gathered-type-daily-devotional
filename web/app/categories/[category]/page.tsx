@@ -7,18 +7,9 @@ import { ErrorFallbackImage } from "@/components/error-fallback-image"
 import { notFound } from "next/navigation"
 import { Folder } from "lucide-react"
 
-// Force static generation for better caching
-export const dynamic = "force-static"
-export const fetchCache = "force-cache"
-export const revalidate = 21600
-
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { fetchDevotionalsByCategory } from "@/lib/api"
 import { CategoryBadge } from "@/components/category-badge"
-
-// Note: generateStaticParams removed because Khmer category names create 
-// URL-encoded paths that exceed filesystem filename length limits (ENAMETOOLONG).
-// Pages will be generated on-demand via ISR instead.
 
 interface CategoryPageProps {
   params: Promise<{

@@ -13,7 +13,15 @@ function resolveLocale(input: string | undefined) {
   } as const
 }
 
-export const siteLocale = resolveLocale(process.env.NEXT_PUBLIC_SITE_LOCALE)
-export const contentLocale = process.env.NEXT_PUBLIC_CONTENT_LOCALE
-  ? resolveLocale(process.env.NEXT_PUBLIC_CONTENT_LOCALE)
-  : siteLocale
+// Next.js compiles `process.env.NEXT_PUBLIC_*` into a build. A lookup by name
+// stays a start-up read on the server, so one build serves any site. The browser
+// has no environment, so the root layout hands it the same values in
+// `window.__readerLocale` before any component loads.
+const startupSetting = (name: string) => process.env[name]
+
+export const localeSettings: { site?: string; content?: string } = typeof window === "undefined"
+  ? { site: startupSetting("NEXT_PUBLIC_SITE_LOCALE"), content: startupSetting("NEXT_PUBLIC_CONTENT_LOCALE") }
+  : window.__readerLocale ?? {}
+
+export const siteLocale = resolveLocale(localeSettings.site)
+export const contentLocale = localeSettings.content?.trim() ? resolveLocale(localeSettings.content) : siteLocale

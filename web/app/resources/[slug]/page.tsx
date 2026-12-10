@@ -6,9 +6,6 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Tag, Folder, FileText } from "lucide-react"
 
-// Enable ISR - revalidate every 6 hours (resources rarely change)
-export const revalidate = 21600
-
 import { Card, CardFooter } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { fetchResourceBySlug } from "@/lib/resource-api"

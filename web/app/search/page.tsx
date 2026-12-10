@@ -4,8 +4,6 @@ import Link from "next/link"
 import { constructMetadata } from "@/lib/metadata"
 import { Search, Calendar, User } from "lucide-react"
 
-// Enable ISR - revalidate every 5 minutes for search results
-export const revalidate = 300
 export const metadata = constructMetadata({ title: message("search"), path: "/search", noIndex: true })
 
 import { Card, CardContent, CardHeader, CardFooter } from "@/components/ui/card"

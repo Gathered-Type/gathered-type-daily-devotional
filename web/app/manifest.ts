@@ -1,8 +1,10 @@
 import type { MetadataRoute } from "next"
+import { connection } from "next/server"
 import { siteConfig } from "@/lib/site-config"
 import { siteLocale } from "@/lib/i18n/locale"
 
-export default function manifest(): MetadataRoute.Manifest {
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  await connection()
   return {
     name: siteConfig.name,
     short_name: siteConfig.name,
