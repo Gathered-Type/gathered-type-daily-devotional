@@ -70,3 +70,7 @@ node setup.mjs start --timezone=Europe/Paris --locale=en
 Choose en or km. Create a Strapi administrator, publish a reading dated today and check the reader.
 
 Leave the launcher running. In another terminal use `node setup.mjs verify` and `node setup.mjs stop`. Restart with `node setup.mjs start` without flags. Use `init` to prepare settings only. Add `--json` to any command for machine-readable events. A nonzero exit needs attention. Keep logs under `.gt-local/` private. If settings or data already exist, preserve them and use the [manual guide](../docs/daily-devotional-setup.md). Never reset unrelated services.
+
+## Help the next person
+
+If you fixed a setup problem or found a missing step, ask your agent to [prepare a pull request](../CONTRIBUTING.md). Review the proposed change together. Keep your settings and private data local, and share only what you approve.

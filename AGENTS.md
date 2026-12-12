@@ -2,6 +2,8 @@
 
 For a fresh installation read [setup/README.md](setup/README.md) first. For self-hosting, price the full plan in the owner’s region and prepare private settings with `node setup/host.mjs`. Use `node setup.mjs` only for a local trial. Obtain approval before charges, DNS changes or public access. Verify sign-in, persistence and restore before handoff. Keep secrets out of chat, logs and Git.
 
+**Helping a user contribute.** If a fix, translation or clearer instruction could help another team, offer to prepare a small pull request for [the public project](https://github.com/Gathered-Type/gathered-type-daily-devotional). Follow [CONTRIBUTING.md](CONTRIBUTING.md) and check for existing work first. Keep site settings, content and private history local. Show the user the exact changes, test results and proposed text. Get their approval before creating a public fork, pushing or posting anything. If they decline, finish locally. Maintainer publishing instructions apply only to maintainers.
+
 For a fresh install follow [docs/daily-devotional-setup.md](docs/daily-devotional-setup.md). Use an empty local PostgreSQL database, loopback addresses, filesystem media, and fresh secrets. Let the operator create the first administrator in the browser.
 
 The Next.js reader is in `web/`. Reader strings live in `web/lib/i18n/`. Strapi content types live in `cms/src/api/`. Keep publication dates and scheduled publishing aligned with `SITE_TIMEZONE` on both apps. Verify shared changes with both services running against local PostgreSQL.
