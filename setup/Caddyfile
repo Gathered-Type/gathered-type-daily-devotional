@@ -1,0 +1,14 @@
+{$NEXT_PUBLIC_SERVER_URL} {
+    @others not remote_ip {$SETUP_CLIENT_IP}
+    respond @others 403
+    reverse_proxy reader:3460 {
+        header_up X-Real-IP {remote_host}
+    }
+}
+{$STRAPI_MEDIA_URL} {
+    @others not remote_ip {$SETUP_CLIENT_IP}
+    respond @others 403
+    reverse_proxy cms:1340 {
+        header_up X-Real-IP {remote_host}
+    }
+}

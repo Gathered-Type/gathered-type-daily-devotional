@@ -1,0 +1,85 @@
+# Docker Compose build pack. Route only the services listed in setup/README.md.
+services:
+  reader:
+    build:
+      context: ./web
+      args:
+        NEXT_PUBLIC_SERVER_URL: ${NEXT_PUBLIC_SERVER_URL:?Set NEXT_PUBLIC_SERVER_URL}
+        NEXT_PUBLIC_SITE_LOCALE: ${NEXT_PUBLIC_SITE_LOCALE:-en}
+        STRAPI_MEDIA_URL: ${STRAPI_MEDIA_URL:?Set STRAPI_MEDIA_URL}
+    restart: unless-stopped
+    expose: ["3460"]
+    depends_on:
+      cms:
+        condition: service_healthy
+    volumes:
+      - reader-keys:/run/reader:ro
+    environment:
+      STRAPI_API_URL: http://cms:1340
+      STRAPI_MEDIA_URL: ${STRAPI_MEDIA_URL:?Set STRAPI_MEDIA_URL}
+      NEXT_PUBLIC_SERVER_URL: ${NEXT_PUBLIC_SERVER_URL:?Set NEXT_PUBLIC_SERVER_URL}
+      NEXT_PUBLIC_SITE_LOCALE: ${NEXT_PUBLIC_SITE_LOCALE:-en}
+      SITE_TIMEZONE: ${SITE_TIMEZONE:-UTC}
+      SITE_NAME: ${SITE_NAME:-Daily Devotional}
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:?Set REVALIDATE_SECRET}
+  cms:
+    build: ./cms
+    # The volume and database must be restored together. Never print reader keys.
+    command:
+      - sh
+      - -ec
+      - |
+        umask 077
+        if [ ! -s /run/reader/tokens.env ]; then
+          printf 'STRAPI_API_KEY=\nSTRAPI_WRITE_API_KEY=\n' > /run/reader/pending
+          npm run tokens:reader -- --write-env /run/reader/pending
+          mv /run/reader/pending /run/reader/tokens.env
+        fi
+        exec npm start
+    restart: unless-stopped
+    expose: ["1340"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - uploads:/opt/app/public/uploads
+      - reader-keys:/run/reader
+    environment:
+      DATABASE_URL: postgresql://devotional:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/devotional
+      URL: ${STRAPI_MEDIA_URL:?Set STRAPI_MEDIA_URL}
+      PORT: "1340"
+      FRONTEND_URL: ${NEXT_PUBLIC_SERVER_URL:?Set NEXT_PUBLIC_SERVER_URL}
+      TRUST_PROXY: "true"
+      SITE_TIMEZONE: ${SITE_TIMEZONE:-UTC}
+      APP_KEYS: ${APP_KEYS:?Set APP_KEYS}
+      ADMIN_JWT_SECRET: ${ADMIN_JWT_SECRET:?Set ADMIN_JWT_SECRET}
+      API_TOKEN_SALT: ${API_TOKEN_SALT:?Set API_TOKEN_SALT}
+      TRANSFER_TOKEN_SALT: ${TRANSFER_TOKEN_SALT:?Set TRANSFER_TOKEN_SALT}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?Set ENCRYPTION_KEY}
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:?Set REVALIDATE_SECRET}
+      BACKUP_S3_ENDPOINT: ${BACKUP_S3_ENDPOINT:-}
+      BACKUP_S3_BUCKET: ${BACKUP_S3_BUCKET:-}
+      BACKUP_S3_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY_ID:-}
+      BACKUP_S3_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_ACCESS_KEY:-}
+      BACKUP_S3_REGION: ${BACKUP_S3_REGION:-}
+      BACKUP_S3_PREFIX: ${BACKUP_S3_PREFIX:-}
+  postgres:
+    image: postgres:19-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: devotional
+      POSTGRES_DB: devotional
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "devotional", "-d", "devotional"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  uploads:
+  database:
+  reader-keys:

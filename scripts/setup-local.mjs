@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process"
+import { randomBytes } from "node:crypto"
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 
 const [timezone = "UTC", locale = "en"] = process.argv.slice(2)
@@ -16,7 +16,7 @@ const cmsPort = port("GTDD_CMS_PORT", 1340)
 const databasePort = port("GTDD_POSTGRES_PORT", 5440)
 const readerUrl = "http://127.0.0.1:" + readerPort
 const cmsUrl = "http://127.0.0.1:" + cmsPort
-const secret = () => execFileSync("openssl", ["rand", "-hex", "32"], { encoding: "utf8" }).trim()
+const secret = () => randomBytes(32).toString("hex")
 const targets = [".env", "cms/.env", "web/.env.local"]
 if (targets.some(path => existsSync(path)) || existsSync(".postgres-data")) {
   throw new Error("Local setup already exists. Reuse its environment files and database.")

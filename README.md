@@ -2,16 +2,13 @@
 
 A blog built for daily devotionals. Publish dated readings, Scripture, audio, and downloadable resources from Strapi. Readers can browse by day or search in English and Khmer. The app uses Next.js, PostgreSQL, and filesystem media. A fresh installation starts empty.
 
-## Set up with a coding agent
+## Self-host with an agent
 
-Clone the repository and open it in your coding agent.
+[Hosting costs, Coolify, standalone Docker and local setup](setup/README.md)
 
-```sh
-git clone https://github.com/Gathered-Type/gathered-type-daily-devotional.git
-cd gathered-type-daily-devotional
-```
+Give your coding assistant this request.
 
-> Follow docs/daily-devotional-setup.md to start a fresh local Gathered Type Daily Devotional. Ask me for our publication's time zone and reader language. Use an empty local PostgreSQL database, filesystem media and fresh local secrets. Start the Next.js reader site and Strapi CMS. Verify that the reader homepage and the Strapi admin open, then give me both addresses and how to stop them. Let me create my administrator account and publish my own content.
+> Help me self-host Daily Devotional from https://github.com/Gathered-Type/gathered-type-daily-devotional. Follow AGENTS.md and setup/README.md. Ask about my domain, region and budget. Compare one low-cost server with my existing hosting. Show me the total monthly cost before I pay. Set up Coolify or Docker in my account. Ask before spending, changing DNS or going public. Keep secrets out of chat. Ask for my publishing time zone and language. Connect the reader and CMS and check a dated reading. Verify sign-in and backups and leave me restart and update instructions.
 
 The [setup guide](docs/daily-devotional-setup.md) covers local setup, branding, publishing, and hosting. The [localization guide](docs/localization.md) covers languages and the publication timezone.
 

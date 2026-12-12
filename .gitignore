@@ -23,3 +23,6 @@ next-env.d.ts
 /.postgres-data/
 /cms/public/uploads/*
 !/cms/public/uploads/.gitkeep
+
+# Private local trial state and logs
+/.gt-local/

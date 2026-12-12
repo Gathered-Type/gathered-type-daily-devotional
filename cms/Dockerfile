@@ -37,6 +37,8 @@ COPY --from=builder --chown=node:node /opt/app/public ./public
 COPY --from=builder --chown=node:node /opt/app/scripts ./scripts
 COPY --from=builder --chown=node:node /opt/app/src ./src
 COPY --from=builder --chown=node:node /opt/app/favicon.png /opt/app/THIRD_PARTY_NOTICES.md ./
+RUN mkdir -p /run/reader /opt/app/public/uploads \
+  && chown node:node /run/reader /opt/app/public/uploads
 USER node
 EXPOSE 1340
 
