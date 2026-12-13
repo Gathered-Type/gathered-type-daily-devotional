@@ -46,7 +46,7 @@
     "postcss": "^8.5.34",
     "tailwindcss": "^4.3.5",
     "tsrs": "0.20.0-ts7.1.0-beta",
-    "typescript": "^5"
+    "typescript": "^6"
   },
   "packageManager": "pnpm@10.32.1",
   "engines": {
