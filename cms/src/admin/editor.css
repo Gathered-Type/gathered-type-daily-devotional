@@ -1,0 +1,48 @@
+.devotional-editor {
+  margin-top: 4px;
+  min-width: 0;
+  font-size: 16px;
+}
+.devotional-editor .jodit-wysiwyg {
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.devotional-editor .jodit-wysiwyg img {
+  max-width: 100%;
+  height: auto;
+}
+.devotional-editor .jodit-wysiwyg figcaption {
+  font-size: 0.9em;
+  text-align: center;
+}
+
+/* The admin's global reset removes heading weights, paragraph spacing and list markers. */
+.devotional-editor .jodit-wysiwyg :is(h1, h2, h3, h4, h5, h6) {
+  font-weight: 700;
+  line-height: 1.6;
+  margin-block: 0.75em 0.4em;
+}
+.devotional-editor .jodit-wysiwyg h1 { font-size: 1.75em; }
+.devotional-editor .jodit-wysiwyg h2 { font-size: 1.5em; }
+.devotional-editor .jodit-wysiwyg h3 { font-size: 1.25em; }
+.devotional-editor .jodit-wysiwyg h4 { font-size: 1.125em; }
+.devotional-editor .jodit-wysiwyg :is(p, ul, ol, blockquote, pre, figure) {
+  margin-block: 0.6em;
+}
+.devotional-editor .jodit-wysiwyg :is(ol, ul) { padding-inline-start: 1.75em; }
+.devotional-editor .jodit-wysiwyg ol { list-style: decimal; }
+.devotional-editor .jodit-wysiwyg ul { list-style: disc; }
+.devotional-editor .jodit-wysiwyg li { list-style: inherit; }
+.devotional-editor .jodit-wysiwyg blockquote {
+  border-inline-start: 3px solid #9898ac;
+  padding-inline-start: 1em;
+}
+.devotional-editor .jodit-wysiwyg figure.image {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+.devotional-editor .jodit-wysiwyg :is(pre, code) {
+  font-family: monospace;
+  white-space: pre-wrap;
+}

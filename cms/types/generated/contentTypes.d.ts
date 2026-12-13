@@ -573,12 +573,7 @@ export interface ApiPostPost extends Struct.CollectionTypeSchema {
       Schema.Attribute.Private;
     DatePublished: Schema.Attribute.DateTime;
     Devotional: Schema.Attribute.RichText &
-      Schema.Attribute.CustomField<
-        'plugin::ckeditor5.CKEditor',
-        {
-          preset: 'defaultHtml';
-        }
-      >;
+      Schema.Attribute.CustomField<'global::jodit'>;
     FeaturedImage: Schema.Attribute.Media<'images' | 'files'> &
       Schema.Attribute.Required;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
@@ -624,12 +619,7 @@ export interface ApiResourceResource extends Struct.CollectionTypeSchema {
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
     Description: Schema.Attribute.RichText &
-      Schema.Attribute.CustomField<
-        'plugin::ckeditor5.CKEditor',
-        {
-          preset: 'defaultHtml';
-        }
-      >;
+      Schema.Attribute.CustomField<'global::jodit'>;
     DownloadCount: Schema.Attribute.Integer & Schema.Attribute.DefaultTo<0>;
     EbookPDF: Schema.Attribute.Media<'files', true>;
     FeaturedImage: Schema.Attribute.Media<'files' | 'images'>;

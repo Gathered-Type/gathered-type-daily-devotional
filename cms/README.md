@@ -3,6 +3,22 @@
 A Strapi 5 CMS for devotionals, resources, authors, categories, and tags. It
 starts with an empty PostgreSQL database. Local setup uses PostgreSQL 19. The rich-text editor stores HTML.
 
+## Editing rich text
+
+Posts and resources use [Jodit](https://github.com/xdan/jodit) with Strapi’s Media Library.
+Use the image button to upload or select a picture or attach a file. Set the
+alternative text and caption in the library before inserting a picture.
+The reader controls which formatting appears on the published page.
+
+For an existing installation, back up PostgreSQL and uploads, install the locked
+dependencies and rebuild the admin with the matching server code. Keep the
+existing HTML in `Devotional` and `Description`. No content conversion or editor
+license key is needed. Reload the admin after deployment. Before publishing,
+check a draft with headings, lists, a table, an image caption and a download
+link. Save it, reopen it and compare the reader display with the original.
+
+[Jodit’s MIT notice](public/licenses/jodit.txt) ships with the CMS.
+
 ## Run locally
 
 Follow the [setup guide](../docs/daily-devotional-setup.md) to start both apps
@@ -60,7 +76,6 @@ Revoke superseded tokens under **Settings → API Tokens** after switching the r
 | `FRONTEND_URL`, `REVALIDATE_SECRET` | Reader origin and shared HMAC secret. Both are needed to enable refresh. The secret must contain at least 32 bytes. |
 | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET`, `S3_PUBLIC_URL` | Set all four for object storage. The public media base URL uses HTTPS. |
 | `S3_ENDPOINT`, `S3_REGION`, `S3_FORCE_PATH_STYLE` | Optional S3 overrides. Set the endpoint for R2. Defaults are region `auto` and path style with a custom endpoint, region `us-east-1` and virtual-host style otherwise. |
-| `STRAPI_ADMIN_CKEDITOR_LICENSE_KEY` | Admin build setting. Defaults to `GPL`. See [third-party licensing](THIRD_PARTY_NOTICES.md). |
 
 ## Storage and publishing
 

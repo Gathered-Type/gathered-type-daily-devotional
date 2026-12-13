@@ -93,9 +93,19 @@ async function main() {
       name: 'Synthetic image', hash: 'fixture-' + suffix, ext: '.png', mime: 'image/png', size: 0.1,
       url: 'https://example.invalid/fixture.png', provider: 'local',
     } });
+    // Both custom fields must continue to store HTML in the original text columns.
+    const html = '<h2>សេចក្តីសង្ឃឹម</h2><p>ព្រះ​បន្ទូល <strong>hope</strong><br>today</p>' +
+      '<figure class="image"><img src="/uploads/sample.png" alt="Sky"><figcaption>Dawn</figcaption></figure>' +
+      '<table><tbody><tr><td>One</td><td>Two</td></tr></tbody></table>';
+    const resources = app.documents('api::resource.resource');
+    const resource = await resources.create({ data: {
+      Title: 'Reading notes', Slug: 'notes-' + suffix, Description: html,
+    } });
+    assert.equal((await resources.findOne({ documentId: resource.documentId })).Description, html);
+
     const draft = await app.documents('api::post.post').create({ data: {
       Title: 'Synthetic scheduled devotional', Slug: 'fixture-' + suffix,
-      Devotional: '<p>Synthetic test content.</p>', FeaturedImage: file.id,
+      Devotional: html, FeaturedImage: file.id,
     } });
     const scheduled = new Date(Date.now() + 1500).toISOString();
     const store = app.store({ type: 'core', name: 'devotional-content-cache', key: 'pending' });
@@ -108,6 +118,7 @@ async function main() {
     })), 'Publisher cron must execute and retire the action');
     const published = await app.documents('api::post.post').findOne({ documentId: draft.documentId, status: 'published' });
     assert.ok(published, 'Publisher must actually publish the fixture draft');
+    assert.equal(published.Devotional, html, 'Publishing must preserve the editor HTML');
     assert.equal(new Date(published.DatePublished).toISOString(), scheduled, 'DatePublished must retain the scheduled instant');
     assert.notEqual((await store.get()).revision, before.revision, 'Real scheduler publication must enqueue a refresh');
     await retry();
@@ -142,6 +153,9 @@ async function main() {
       assert.equal(JSON.parse(result.rows[0].value).revision, pendingBeforeRestart.revision, 'The pending revision must actually survive Strapi shutdown in PostgreSQL');
     } finally { await persisted.end(); }
     app = await load();
+    assert.equal((await app.documents('api::resource.resource').findOne({
+      documentId: resource.documentId,
+    })).Description, html, 'Resource HTML must survive a restart');
     const restartedStore = app.store({ type: 'core', name: 'devotional-content-cache', key: 'pending' });
     assert.ok(await restartedStore.get(), 'A restart must preserve a pending reconciliation');
     failDelivery = false;

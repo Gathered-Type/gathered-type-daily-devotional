@@ -1,14 +1,11 @@
-import { getPluginPresets } from '@_sh/strapi-plugin-ckeditor';
-
 export default {
-  register() {
-    const key = process.env.STRAPI_ADMIN_CKEDITOR_LICENSE_KEY || 'GPL';
-    const presets = getPluginPresets();
-    for (const preset of Object.values(presets)) {
-      preset.editorConfig.licenseKey = key;
-    }
-    const { editorConfig } = presets.defaultHtml;
-    editorConfig.removePlugins = [...(editorConfig.removePlugins || []), 'MediaEmbed', 'HtmlEmbed'];
-    editorConfig.toolbar = editorConfig.toolbar.filter(item => item !== 'mediaEmbed' && item !== 'htmlEmbed');
+  register(app) {
+    app.customFields.register({
+      name: 'jodit',
+      type: 'richtext',
+      intlLabel: { id: 'jodit.label', defaultMessage: 'Rich text (Jodit)' },
+      intlDescription: { id: 'jodit.description', defaultMessage: 'HTML with Media Library images' },
+      components: { Input: () => import('./RichTextInput.jsx') },
+    });
   },
 };

@@ -39,4 +39,4 @@ The [setup guide](docs/daily-devotional-setup.md) covers local setup, branding, 
 
 Use Node.js 24 (22.12 or later) and pnpm 10.32.1. See the [reader](web/README.md) and [CMS](cms/README.md) for checks and environment settings.
 
-The source is [MIT licensed](LICENSE). This is a source-only release. Operators build the Strapi admin locally. Its CKEditor 5 dependency is GPL-2.0-or-later unless commercially licensed. See [third-party notices](THIRD_PARTY_NOTICES.md).
+The source is [MIT licensed](LICENSE). This is a source-only release. Operators build the Strapi admin locally. The Jodit editor is MIT licensed. See [third-party notices](THIRD_PARTY_NOTICES.md).

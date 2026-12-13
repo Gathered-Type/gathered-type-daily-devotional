@@ -9,7 +9,6 @@ RUN --mount=type=cache,id=gtdd-cms-npm,target=/root/.npm,sharing=locked \
 
 FROM dependencies AS builder
 COPY . .
-ARG STRAPI_ADMIN_CKEDITOR_LICENSE_KEY=GPL
 ENV NODE_ENV=production STRAPI_TELEMETRY_DISABLED=true
 RUN NODE_OPTIONS=--max-old-space-size=4096 npm run build
 

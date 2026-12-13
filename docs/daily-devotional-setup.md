@@ -81,7 +81,7 @@ pnpm build && pnpm start --hostname 127.0.0.1 --port "${GTDD_READER_PORT:-3460}"
 
 Run the same verification commands. Create the first Strapi administrator on a private connection before exposing the CMS. On an empty database, the first visitor can register as administrator. Keep PostgreSQL, the CMS API, and the admin private where possible. Expose only the media URLs readers need. Use persistent storage for uploads and HTTPS at the reverse proxy. Enable `TRUST_PROXY` on the CMS only behind a trusted proxy that sets forwarded headers. Set the public CMS `URL` and reader `NEXT_PUBLIC_SERVER_URL` before building. Set `STRAPI_API_URL` to the CMS connection address and `STRAPI_MEDIA_URL` to its public upload origin if they differ. Point CMS `FRONTEND_URL` at the reader's HTTPS origin and share a fresh `REVALIDATE_SECRET`. Run one CMS instance for scheduling and refresh. Back up the database and uploads. To move an existing pre-19 local database, dump it with the old PostgreSQL server, move its data directory aside, then restore into a fresh PostgreSQL 19 cluster.
 
-Use the [CMS](../cms/README.md) and [reader](../web/README.md) environment references for hosting. The CMS has a Dockerfile for a local build. Operators build their own admin, which uses GPL-2.0-or-later CKEditor 5 by default. See [third-party notices](../THIRD_PARTY_NOTICES.md).
+Use the [CMS](../cms/README.md) and [reader](../web/README.md) environment references for hosting. The CMS has a Dockerfile for a local build. Operators build their own admin, which includes the MIT-licensed Jodit editor. See [third-party notices](../THIRD_PARTY_NOTICES.md).
 
 ## Optional integrations
 

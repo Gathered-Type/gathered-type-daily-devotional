@@ -16,7 +16,6 @@
     "postinstall": "patch-package --error-on-fail"
   },
   "dependencies": {
-    "@_sh/strapi-plugin-ckeditor": "8.0.0",
     "@aws-sdk/client-s3": "3.1023.0",
     "@aws-sdk/lib-storage": "3.1023.0",
     "@internationalized/date": "3.12.4",
@@ -27,6 +26,7 @@
     "@strapi/provider-upload-local": "5.65.0",
     "@strapi/strapi": "5.65.0",
     "@strapi/utils": "5.65.0",
+    "jodit": "4.22.0",
     "pg": "8.23.1",
     "react": "18.3.1",
     "react-dom": "18.3.1",
@@ -43,9 +43,6 @@
     "patch-package": "8.0.1"
   },
   "overrides": {
-    "@_sh/strapi-plugin-ckeditor": {
-      "ckeditor5": "~48.5.1"
-    },
     "@strapi/cloud-cli": {
       "minimatch": "11.0.10",
       "tar": "8.1.3"

@@ -13,6 +13,7 @@ module.exports = {
    * This gives you an opportunity to extend code.
    */
   register({ strapi }) {
+    strapi.customFields.register({ name: 'jodit', type: 'richtext' });
     registerReaderCounters(strapi);
   },
 

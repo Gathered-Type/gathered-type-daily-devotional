@@ -36,6 +36,16 @@ test("CKEditor headings, emphasis, lists, links, images, captions, quotes and ta
     .replace('src="/uploads/fixture.png" alt="A lamp">', 'src="https://media.example/uploads/fixture.png" alt="A lamp" />'))
 })
 
+test("Jodit Khmer text, captioned images and downloaded files survive", () => {
+  const html = '<p>ព្រះ​បន្ទូល <strong>សន្តិភាព</strong><br>១២៣</p>' +
+    '<figure class="image"><img src="/uploads/sky.png" alt="Sky"><figcaption>Dawn</figcaption></figure>' +
+    '<a href="https://media.example/guide.pdf" download="guide.pdf">Study guide</a>'
+  assert.equal(sanitizeRichText(html, resolveImage), html
+    .replace('<br>', '<br />')
+    .replace('src="/uploads/sky.png" alt="Sky">', 'src="https://media.example/uploads/sky.png" alt="Sky" />')
+    .replace('download="guide.pdf"', 'download="guide.pdf" rel="noopener noreferrer"'))
+})
+
 test("legacy paragraph text is escaped before sanitization", () => {
   assert.equal(
     sanitizeRichText(legacyParagraph('<strong>Text</strong> & "quotes"'), resolveImage),

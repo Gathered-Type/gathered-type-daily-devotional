@@ -5,31 +5,12 @@ upstream license terms. The repository contains dependency references and
 patches to Publisher and Strapi's upload package. Operators build the admin JavaScript and Docker image
 locally. The CMS favicon is original artwork.
 
-## CKEditor 5
+## Jodit
 
-The MIT-licensed `@_sh/strapi-plugin-ckeditor` adapter loads CKEditor 5 and its official React bridge. Both are dual-licensed under GPL-2.0-or-later or a commercial license. The
-self-hosted admin uses the `GPL` setting by default. Operators with a
-compatible self-hosted commercial license can set
-`STRAPI_ADMIN_CKEDITOR_LICENSE_KEY` before `npm run build` or pass it as a
-Docker build argument. The key is visible in the browser bundle.
-
-Building and using the admin within one organization is ordinarily internal
-use. If you give third parties copies of the GPL-mode integrated admin,
-including by sending them its browser JavaScript, evaluate the GPL's
-requirements for that combined work. Preserve the applicable notices and
-license text and provide the corresponding source to recipients as the GPL
-requires. MIT-licensed source can be included in a GPL-compatible combined
-work with the MIT notices retained. A third-party notice alone does not satisfy
-the corresponding-source requirement for distributing a built artifact. Where
-other components carry incompatible terms, arrange compatible licenses before
-redistributing the combination.
-
-The reader uses HTML produced by the editor. This choice does not license the
-content itself or load CKEditor into the reader.
-
-[CKEditor licensing terms](https://ckeditor.com/legal/ckeditor-licensing-options/)
-[CKEditor license-key configuration](https://ckeditor.com/docs/ckeditor5/latest/getting-started/licensing/license-key-and-activation.html)
-[GNU GPL FAQ on distribution and web JavaScript](https://www.gnu.org/licenses/gpl-faq.html)
+The admin uses the [Jodit editor](https://github.com/xdan/jodit) under the
+[MIT license](public/licenses/jodit.txt). Keep its copyright and permission
+notice with copies of the editor. The CMS serves this notice at
+`/licenses/jodit.txt`. The reader renders the saved HTML without loading Jodit.
 
 ## Strapi and Publisher
 
