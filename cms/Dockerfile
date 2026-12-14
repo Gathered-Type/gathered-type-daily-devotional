@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-FROM node:24.22.3-bookworm-slim AS dependencies
+FROM node:26.15.0-bookworm-slim AS dependencies
 WORKDIR /opt/app
 
 COPY package.json package-lock.json ./
@@ -12,7 +12,7 @@ COPY . .
 ENV NODE_ENV=production STRAPI_TELEMETRY_DISABLED=true
 RUN NODE_OPTIONS=--max-old-space-size=4096 npm run build
 
-FROM node:24.22.3-bookworm-slim AS runtime
+FROM node:26.15.0-bookworm-slim AS runtime
 WORKDIR /opt/app
 ENV NODE_ENV=production HOST=0.0.0.0 STRAPI_TELEMETRY_DISABLED=true
 
